@@ -114,6 +114,28 @@ reproduced here. Operator action required.
 - `tmp/` is gitignored, so `secrets.tmp` is not committed (operator to remove).
 - README: added "Secrets and .env" note (ignore status + node00 command).
 
+## Addendum 2026-12-14 - dtac.io cutover (GitOps) + 0.1.3
+
+- Registered `fartemis` as an ArgoCD Application (homelab-manifests
+  `applications.yaml` + `apps/fartemis/`). It now deploys like mallow/kidecon:
+  an image-tag bump in `apps/fartemis` is the deploy.
+- Fixed `apps/fartemis/migrate-job.yaml` (never worked): apiVersion
+  `apps/v1` -> `batch/v1`, dropped the invalid `spec.selector`, added
+  `restartPolicy: Never`, and made it a PreSync hook
+  (`argocd.argoproj.io/hook` + `hook-delete-policy: BeforeHookCreation`).
+- Outage root cause: the `0.1.2` image baked in the local `.env` (the old
+  `.dockerignore` did not exclude it). `config/wsgi.py` calls
+  `env.read_env(..., overwrite=True)`, so the container loaded
+  `DJANGO_SETTINGS_MODULE=config.settings.local` -> `debug_toolbar` missing ->
+  crash-loop. `0.1.1` predated the `.env`.
+- Fix: `.dockerignore` now excludes `env/`, `.venv/`, `.env*`,
+  `staticfiles/`, etc. (build context 794 MB -> 23 MB); cut clean `0.1.3`
+  via `make release`.
+- Result: `dtac.io` 200; `/users/contact/` live with the Calendly link;
+  ArgoCD Synced/Healthy; migrate Job Complete.
+- Follow-ups: prune bloated `0.1.1`/`0.1.2` from GHCR; note ArgoCD can get
+  stuck retrying a failed sync revision (reset the Application to clear).
+
 ## Addendum 2026-12-14 - local DB container up + migrated
 
 - `docker compose -f docker-compose.db.yml up -d`. First start crash-looped:
