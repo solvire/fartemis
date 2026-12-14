@@ -17,17 +17,19 @@ The generic homelab build-and-release protocol lives in the mallow repo at
 
 `make release TAG=x.y.z` runs `deploy/release.sh`:
 
-1. Builds `ghcr.io/solvire/fartemis:x.y.z` from
-   `compose/production/django/Dockerfile` (context = repo root).
+1. Builds `ghcr.io/solvire/fartemis:x.y.z` from **HEAD (committed master)** — the
+   build context is a `git archive` of HEAD, so uncommitted and untracked files
+   are never shipped. Commit first, then release.
 2. (optional `--smoke`) runs the image and checks `/`.
-3. Secret-scans the staged set (`detect-secrets-hook` vs `.secrets.baseline`).
-4. Commits the source tree and pushes `origin` (source-pins the image).
-5. Pushes the image to GHCR.
-6. Bumps the image tag in the manifests repo (`apps/fartemis/deployment.yaml`
+3. Pushes the image to GHCR.
+4. Bumps the image tag in the manifests repo (`apps/fartemis/deployment.yaml`
    and `migrate-job.yaml`), commits and pushes `master`.
-7. Forces an ArgoCD refresh and waits for the synced revision + rollout.
+5. Forces an ArgoCD refresh, waits for the sync to *Succeed*, and verifies the
+   deployed image matches the tag.
 
-Running it **is** the operator approval to build, push, commit, and push.
+Running it **is** the operator approval to build, push, and deploy. It never
+commits the source tree (a dirty tree is warned about, and its changes are not
+shipped).
 
 ## Facts
 

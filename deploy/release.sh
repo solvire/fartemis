@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Release fartemis to the dtac.io cluster. One command, source-pinned:
+# Release fartemis to the dtac.io cluster.
 #
-#   1. build the production image from the working tree (which becomes the commit)
+# Ships ONLY what is committed on HEAD (master). Uncommitted and untracked files
+# are never built into the image: the build context is a `git archive` of HEAD,
+# not the working tree. Commit first, then release.
+#
+#   1. build the production image from HEAD (git archive | docker build)
 #   2. (optional, --smoke) run the image and check it serves /
-#   3. secret scan the working tree
-#   4. commit the source tree and push origin
-#   5. push the image to ghcr.io
-#   6. bump the manifests image tag, commit + push master
-#   7. wait for ArgoCD to sync the pushed commit, then the rollout
+#   3. push the image to ghcr.io
+#   4. bump the manifests image tag, commit + push master
+#   5. wait for ArgoCD to sync the pushed commit, then verify the rollout
 #
-# Usage:  deploy/release.sh <TAG> [--no-source] [--smoke]
-#         make release TAG=0.1.2
+# Usage:  deploy/release.sh <TAG> [--smoke]
+#         make release TAG=0.1.5
 #
-# Running this IS the operator approval to build, push, commit, and push.
+# Running this IS the operator approval to build, push, and deploy.
 # It never writes secrets and only edits the image tags.
 #
 # Env: MANIFESTS  homelab-manifests checkout (override if it moves).
@@ -20,12 +22,9 @@ set -euo pipefail
 
 TAG="${1:-}"
 shift || true
-SOURCE=1
 SMOKE=0
 for arg in "$@"; do
   case "$arg" in
-    --no-source) SOURCE=0 ;;
-    --source) SOURCE=1 ;;
     --smoke) SMOKE=1 ;;
     *) echo "release: unknown arg '$arg'" >&2; exit 2 ;;
   esac
@@ -37,25 +36,33 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFESTS="${MANIFESTS:-/home/solvire/Documents/projects/self_hosting/source/homelab-manifests}"
 APP_DIR="${MANIFESTS}/apps/${APP}"
 FILES=("${APP_DIR}/deployment.yaml" "${APP_DIR}/migrate-job.yaml")
-DOCKERFILE="${REPO_ROOT}/compose/production/django/Dockerfile"
+DOCKERFILE="compose/production/django/Dockerfile"   # relative to the HEAD archive root
 CONTAINER_PORT=5000
 
 die() { echo "release: $*" >&2; exit 1; }
 
-[ -n "$TAG" ] || die "usage: deploy/release.sh <TAG> [--no-source] [--smoke]  (e.g. 0.1.2)"
+[ -n "$TAG" ] || die "usage: deploy/release.sh <TAG> [--smoke]  (e.g. 0.1.5)"
 case "$TAG" in
   latest | *[!0-9A-Za-z._-]*) die "refuse tag '$TAG' (semver only, never latest)" ;;
 esac
 [ -d "$MANIFESTS/.git" ] || die "manifests repo not found: $MANIFESTS"
 [ -f "${FILES[0]}" ] || die "manifest not found: ${FILES[0]}"
-[ -f "$DOCKERFILE" ] || die "dockerfile not found: $DOCKERFILE"
+git -C "$REPO_ROOT" rev-parse --verify HEAD >/dev/null || die "no HEAD commit"
+
+head_rev="$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
+if [ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]; then
+  echo "==> note: working tree has uncommitted/untracked changes; they are NOT shipped (building from HEAD ${head_rev})"
+fi
+if git -C "$REPO_ROOT" ls-files --error-unmatch .env >/dev/null 2>&1; then
+  die ".env is tracked in git; refusing to build"
+fi
 
 prev="$(grep -hoE "${REGISTRY}:[0-9]+\.[0-9]+\.[0-9]+" "${FILES[@]}" | head -1)"
 [ -n "$prev" ] || die "no current tag found in ${FILES[*]}"
 [ "$prev" != "${REGISTRY}:${TAG}" ] || die "tag ${TAG} already pinned; nothing to do"
 
-echo "==> build ${REGISTRY}:${TAG}"
-docker build -t "${REGISTRY}:${TAG}" -f "${DOCKERFILE}" "${REPO_ROOT}"
+echo "==> build ${REGISTRY}:${TAG} from HEAD ${head_rev}"
+git -C "$REPO_ROOT" archive --format=tar HEAD | docker build -t "${REGISTRY}:${TAG}" -f "${DOCKERFILE}" -
 
 if [ "$SMOKE" = "1" ]; then
   echo "==> smoke ${REGISTRY}:${TAG} (best effort; the app needs runtime env)"
@@ -74,28 +81,6 @@ if [ "$SMOKE" = "1" ]; then
   fi
 fi
 
-if [ "$SOURCE" = "1" ]; then
-  echo "==> stage source"
-  git -C "$REPO_ROOT" add -A
-  staged="$(git -C "$REPO_ROOT" diff --cached --name-only)"
-  if [ -n "$staged" ]; then
-    echo "==> secret scan (staged set, vs .secrets.baseline)"
-    if [ -x "${REPO_ROOT}/env/bin/detect-secrets-hook" ]; then
-      ( cd "$REPO_ROOT" && printf '%s\n' "$staged" | xargs -r env/bin/detect-secrets-hook --baseline .secrets.baseline ) \
-        || die "secret scan found new issues; refusing to commit source"
-    else
-      echo "   (detect-secrets-hook not found; skipping scan)"
-    fi
-    echo "==> commit source"
-    git -C "$REPO_ROOT" commit -m "release ${TAG}"
-  else
-    echo "   (working tree already clean; no source commit)"
-  fi
-  src_rev="$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
-  echo "   source rev ${src_rev}"
-  git -C "$REPO_ROOT" push origin HEAD || echo "release: source push failed; commit is local (${src_rev})"
-fi
-
 echo "==> push ${REGISTRY}:${TAG}"
 docker push "${REGISTRY}:${TAG}"
 
@@ -109,15 +94,20 @@ git -C "$MANIFESTS" commit -m "${APP}: deploy ${TAG}"
 git -C "$MANIFESTS" push origin master
 rev="$(git -C "$MANIFESTS" rev-parse HEAD)"
 
-echo "==> wait for ArgoCD to sync ${rev:0:9}"
+echo "==> wait for ArgoCD to sync ${rev:0:9} and finish"
 kubectl -n argocd annotate application "$APP" argocd.argoproj.io/refresh=hard --overwrite >/dev/null
 cur=""
-for _ in $(seq 1 36); do
+phase=""
+for _ in $(seq 1 60); do
   cur="$(kubectl get application "$APP" -n argocd -o jsonpath='{.status.sync.revision}' 2>/dev/null || true)"
-  [ "$cur" = "$rev" ] && break
+  phase="$(kubectl get application "$APP" -n argocd -o jsonpath='{.status.operationState.phase}' 2>/dev/null || true)"
+  [ "$cur" = "$rev" ] && [ "$phase" = "Succeeded" ] && break
   sleep 5
 done
 [ "$cur" = "$rev" ] || die "ArgoCD did not sync ${rev:0:9} (saw '${cur:-none}')"
+[ "$phase" = "Succeeded" ] || die "ArgoCD sync for ${rev:0:9} did not succeed (phase '${phase:-none}')"
 
-kubectl rollout status "deploy/${APP}" --timeout=120s
+kubectl rollout status "deploy/${APP}" --timeout=180s
+live="$(kubectl -n default get deploy "$APP" -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || true)"
+[ "$live" = "${REGISTRY}:${TAG}" ] || die "deployment image is '${live}', expected ${REGISTRY}:${TAG}"
 echo "==> done: ${REGISTRY}:${TAG} live (manifests rev ${rev:0:9})"
