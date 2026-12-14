@@ -75,20 +75,21 @@ if [ "$SMOKE" = "1" ]; then
 fi
 
 if [ "$SOURCE" = "1" ]; then
-  echo "==> secret scan"
-  if [ -x "${REPO_ROOT}/env/bin/detect-secrets" ]; then
-    "${REPO_ROOT}/env/bin/detect-secrets" scan --exclude-files '\.env|\.secrets\.baseline' \
-      | "${REPO_ROOT}/env/bin/python" -c 'import json,sys; d=json.load(sys.stdin); n=sum(len(v) for v in d.get("results",{}).values()); print("   findings:", n); sys.exit(1 if n else 0)' \
-      || die "secret scan found issues; refusing to commit source"
-  else
-    echo "   (detect-secrets not found in env/; skipping scan)"
-  fi
-  echo "==> commit source (working tree) and push origin"
+  echo "==> stage source"
   git -C "$REPO_ROOT" add -A
-  if git -C "$REPO_ROOT" diff --cached --quiet; then
-    echo "   (working tree already clean; no source commit)"
-  else
+  staged="$(git -C "$REPO_ROOT" diff --cached --name-only)"
+  if [ -n "$staged" ]; then
+    echo "==> secret scan (staged set, vs .secrets.baseline)"
+    if [ -x "${REPO_ROOT}/env/bin/detect-secrets-hook" ]; then
+      ( cd "$REPO_ROOT" && printf '%s\n' "$staged" | xargs -r env/bin/detect-secrets-hook --baseline .secrets.baseline ) \
+        || die "secret scan found new issues; refusing to commit source"
+    else
+      echo "   (detect-secrets-hook not found; skipping scan)"
+    fi
+    echo "==> commit source"
     git -C "$REPO_ROOT" commit -m "release ${TAG}"
+  else
+    echo "   (working tree already clean; no source commit)"
   fi
   src_rev="$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
   echo "   source rev ${src_rev}"
