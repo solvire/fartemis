@@ -43,34 +43,30 @@ Analyzes therapy sessions using NLP to identify CBT phases, therapeutic techniqu
 This is my flavor
 
 Virtual env: 
-    virtualenv -p python3.11 env
+    python3 -m venv env
     . env/bin/activate
-
     pip install -r requirements/local.txt
+
+Or just `make setup` (see Development below).
 
 
 ### Set up the database
 
-Local development uses a Postgres **container** so the host Postgres service is
-left alone. Django runs from the host venv (`env/`) and connects to the
-container over `127.0.0.1:5433` (host 5433 -> container 5432, avoiding a clash
-with a host Postgres on 5432).
+Local development uses the **host PostgreSQL cluster** (the same instance that
+serves `insignia` and `kidecon`), so the database is captured by the central
+backup script (`pg_backup.sh` runs `pg_dumpall` plus a per-database
+`pg_dump`). No DB container is used.
 
-    docker compose -f docker-compose.db.yml up -d
+Create the role and database once, as the postgres superuser:
+
+    sudo -u postgres psql -c "CREATE ROLE fartemis WITH LOGIN PASSWORD 'your_secure_password' CREATEDB;"
+    sudo -u postgres createdb -O fartemis fartemis
 
 Then set the connection string in `.env` (operator-owned):
 
-    DATABASE_URL=postgres://fartemis:fartemis@127.0.0.1:5433/fartemis
+    DATABASE_URL=postgres://fartemis:<password>@127.0.0.1:5432/fartemis
 
-Stop the container with `docker compose -f docker-compose.db.yml down`. Data
-lives in the `fartemis_pgdata` volume; `down -v` deletes it (operator only).
-
-If you prefer a database on the host Postgres instead of the container, the
-equivalent SQL is:
-
-    CREATE ROLE fartemis WITH LOGIN PASSWORD 'your_secure_password';
-    ALTER ROLE fartemis CREATEDB;  -- Allows creating databases (if needed)
-    CREATE DATABASE fartemis OWNER fartemis;
+Apply migrations with `make db-upgrade`.
 
 
 ### CSS - tailwind
@@ -85,6 +81,26 @@ Make sure to install tailwind if there are some discrepancies
 
 https://django-tailwind.readthedocs.io/en/latest/installation.html
 
+
+## Development (Makefile)
+
+Common tasks are wrapped in the `Makefile`. Run `make` (or `make help`) for the
+list:
+
+| Target | What it does |
+|---|---|
+| `make setup` | Create `env/`, install `requirements/local.txt`, report `.env` keys |
+| `make env-check` | List `.env` key names (no values) |
+| `make check` | Django system checks |
+| `make db-status` | Show migration status |
+| `make db-upgrade` | Apply migrations |
+| `make ui` | Start the dev server at `127.0.0.1:8000` (runs `check` + `db-upgrade` first) |
+| `make test` | Run the test suite |
+| `make lint` / `make format` | Ruff |
+| `make secrets` | Scan the tree for secrets |
+| `make compose-up` / `make compose-down` | Optional cookiecutter docker stack |
+
+Variables: `VENV` (default `env`), `HOST`/`PORT` (default `127.0.0.1:8000`).
 
 ## Basic Commands
 

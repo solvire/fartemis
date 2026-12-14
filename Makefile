@@ -1,0 +1,79 @@
+# Fartemis - local development helpers.
+#
+# Run `make` (or `make help`) for the target list.
+#
+# The local database is the host PostgreSQL cluster (see docs/backups.md);
+# no DB container is required. The compose-* targets are for the optional
+# cookiecutter docker stack.
+
+PYTHON   ?= python3
+VENV     ?= env
+PY       ?= $(VENV)/bin/python
+PIP      ?= $(VENV)/bin/pip
+MANAGE   ?= $(PY) manage.py
+HOST     ?= 127.0.0.1
+PORT     ?= 8000
+COMPOSE_FILE ?= docker-compose.local.yml
+
+.DEFAULT_GOAL := help
+
+.PHONY: help setup venv install env-check check db-status db-upgrade ui run test lint format secrets compose-up compose-down
+
+help:
+	@printf '%s\n' \
+		'make setup         Create env/, install requirements, report env' \
+		'make env-check     Report .env key names (no values)' \
+		'make check         Run Django system checks' \
+		'make db-status     Show migration status' \
+		'make db-upgrade    Apply migrations' \
+		'make ui            Start the dev server at $(HOST):$(PORT)' \
+		'make test          Run the test suite' \
+		'make lint          Lint with ruff' \
+		'make format        Format with ruff' \
+		'make secrets       Scan the tree for secrets' \
+		'make compose-up    Start the docker-compose stack' \
+		'make compose-down  Stop the docker-compose stack'
+
+setup: install env-check
+
+venv:
+	$(PYTHON) -m venv $(VENV)
+
+install: venv
+	$(PIP) install -r requirements/local.txt
+
+env-check:
+	$(PY) -m tools.env show
+
+check:
+	$(MANAGE) check
+
+db-status:
+	$(MANAGE) showmigrations
+
+db-upgrade:
+	$(MANAGE) migrate
+
+# Start the UX: system check + migrations, then the dev server.
+ui: check db-upgrade
+	$(MANAGE) runserver $(HOST):$(PORT)
+
+run: ui
+
+test:
+	$(PY) -m pytest
+
+lint:
+	$(VENV)/bin/ruff check .
+
+format:
+	$(VENV)/bin/ruff format .
+
+secrets:
+	$(VENV)/bin/detect-secrets scan
+
+compose-up:
+	docker compose -f $(COMPOSE_FILE) up -d --remove-orphans
+
+compose-down:
+	docker compose -f $(COMPOSE_FILE) down

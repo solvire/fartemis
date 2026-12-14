@@ -125,4 +125,17 @@ reproduced here. Operator action required.
   users (matches the live schema; live had 1 user).
 - Local stack is now working: env/ (Django 6.0.11) + .env + container Postgres.
 
+## Addendum 2026-12-14 - prod data pulled into local DB
+
+- Operator approved loading production data locally.
+- Read-only `pg_dump` from the live pod:
+  `ssh node00 'sudo /usr/local/bin/k3s kubectl exec -n default deploy/fartemis-db -- pg_dump -U fartemis -d fartemis --no-owner --no-privileges'`
+  -> `tmp/fartemis-prod-20261214.sql.gz` (PG 16.15; 54 CREATE TABLE, 140 KB
+  uncompressed; identical size to the 2026-09-23 dump, so prod is unchanged).
+- Recreated the local dev DB (DROP/CREATE `fartemis`, operator-approved) and
+  restored the dump.
+- Verified: 54 tables, 85 migrations, 1 user, 196 auth_permission; matches
+  production; `manage.py migrate --check` clean.
+
+
 
