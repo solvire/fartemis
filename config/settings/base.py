@@ -53,6 +53,10 @@ DEBUG = env.bool("DEBUG", False)
 
 #also a debug but separate settings for mocking up API calls
 MOCK_DATA = env.bool("MOCK_DATA", False)
+
+# Calendly booking link shown on the contact page (override via .env).
+CALENDLY_URL = env("CALENDLY_URL", default="https://calendly.com/stevenjscott/30min")
+
 # Local time zone. Choices are
 # http://en.wikipedia.org/wiki/List_of_tz_zones_by_name
 # though not all of them may be available with every OS.

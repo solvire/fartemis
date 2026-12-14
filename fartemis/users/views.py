@@ -155,7 +155,7 @@ def contact_view(request):
     """
     Renders the dedicated contact page.
     """
-    return render(request, 'pages/contact.html')
+    return render(request, "pages/contact.html", {"calendly_url": settings.CALENDLY_URL})
 
 
 def article_list_view(request):
