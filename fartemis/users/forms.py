@@ -1,6 +1,9 @@
+import time
+
 from allauth.account.forms import SignupForm
 from allauth.socialaccount.forms import SignupForm as SocialSignupForm
 from django.contrib.auth import forms as admin_forms
+from django.core import signing
 from django.forms import EmailField
 from django import forms
 from django.utils.translation import gettext_lazy as _
@@ -66,13 +69,76 @@ class ContactForm(forms.Form):
                             widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Your company'}))
     project_type = forms.ChoiceField(choices=PROJECT_TYPE_CHOICES, label='Project Type',
                                     widget=forms.Select(attrs={'class': 'form-select'}))
-    message = forms.CharField(widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Tell us about your project and specific needs...'}),
-                            label='Project Details')
-    
-    thepot = forms.CharField(required=False, widget=forms.HiddenInput(), label="")
+    message = forms.CharField(
+        max_length=5000,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 4,
+            'maxlength': '5000',
+            'placeholder': 'Tell us about your project and specific needs...',
+        }),
+        label='Project Details',
+    )
+    thepot = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(attrs={'autocomplete': 'off', 'tabindex': '-1'}),
+        label="",
+    )
+    form_started = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(attrs={'autocomplete': 'off'}),
+        label="",
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Make the empty value for project_type disabled
         self.fields['project_type'].choices[0] = ('', 'Select project type')
         self.fields['project_type'].widget.attrs.update({'onchange': 'this.options[0].disabled = true;'})
+        if not self.is_bound:
+            self.fields['form_started'].initial = signing.dumps(
+                {'purpose': 'contact_form', 'ts': time.time()},
+                salt='fartemis.contact.form',
+            )
+
+    def _single_line(self, field_name):
+        value = self.cleaned_data.get(field_name) or ''
+        return ' '.join(value.split())
+
+    def clean_first_name(self):
+        return self._single_line('first_name')
+
+    def clean_last_name(self):
+        return self._single_line('last_name')
+
+    def clean_company(self):
+        return self._single_line('company')
+
+    def clean_message(self):
+        message = self.cleaned_data.get('message', '')
+        lowered = message.lower()
+        links = lowered.count('http://') + lowered.count('https://') + lowered.count('www.')
+        if links > 3:
+            raise forms.ValidationError('Please limit the number of links in your message.')
+        return message
+
+    def clean(self):
+        cleaned_data = super().clean()
+        token = cleaned_data.get('form_started', '')
+        error = 'Please refresh the page and try again.'
+        if not token:
+            self.add_error(None, error)
+            return cleaned_data
+        try:
+            payload = signing.loads(token, salt='fartemis.contact.form', max_age=7200)
+        except signing.BadSignature:
+            self.add_error(None, error)
+            return cleaned_data
+        if not isinstance(payload, dict) or payload.get('purpose') != 'contact_form':
+            self.add_error(None, error)
+            return cleaned_data
+        started = payload.get('ts')
+        age = time.time() - started if isinstance(started, (int, float)) else -1
+        if age < 2 or age > 7200:
+            self.add_error(None, error)
+        return cleaned_data

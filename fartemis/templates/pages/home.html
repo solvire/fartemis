@@ -4,25 +4,44 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="py-5 py-md-7 bg-body-tertiary bg-hero">
+<section class="hero-section">
     <div class="container">
-        <div class="row g-4 align-items-center">
+        <div class="row g-5 align-items-center">
             <div class="col-lg-6 d-flex flex-column justify-content-center">
                 <!-- <span class="badge bg-secondary mb-3">Boutique Data Consultancy</span> -->
+                <span class="hero-eyebrow">AI-driven Product Studio</span>
                 <div class="mb-4">
-                    <h1 class="display-5 fw-bold">Data Solutions for Complex Global Challenges</h1>
-                    <p class="lead text-muted">
-                        A specialized consultancy delivering personalized data management and software solutions across
-                        healthcare, fintech, blockchain, and emerging technologies.
+                    <h1 class="display-5 fw-bold hero-title">Applied AI,<br>0 to 1 engineering</h1>
+                    <p class="lead text-muted hero-lead">
+                        DTAC is a senior product and engineering studio. We take AI from first prototype to
+                        production: video pipelines, agent systems and data platforms built for regulated,
+                        high-stakes environments.
                     </p>
                 </div>
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                    <a href="{% url 'users:contact' %}" class="btn btn-primary px-4 py-2 fs-6">Schedule a Consultation</a>
-                    <a href="#projects" class="btn btn-outline-secondary px-4 py-2 fs-6">View Our Work</a>
+                <div class="d-flex flex-column flex-sm-row gap-2 hero-actions">
+                    <a href="{% url 'users:contact' %}" class="btn btn-primary">Start a project <span class="hero-btn-arrow" aria-hidden="true">&rarr;</span></a>
+                    <a href="#projects" class="btn btn-outline-secondary">See selected work</a>
                 </div>
             </div>
-            <div class="col-lg-6 d-flex align-items-center justify-content-center">
-                <img src="{% static 'images/quantum_01.png' %}" class="img-fluid rounded" alt="Personalized data solutions">
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="hero-visual__glow" aria-hidden="true"></div>
+                    <div class="hero-visual__media">
+                        <video class="hero-video"
+                               poster="{% static 'images/quantum-poster.jpg' %}"
+                               autoplay muted loop playsinline preload="metadata"
+                               aria-label="Quantum machine animation">
+                            <source src="{% static 'video/quantum-loop.mp4' %}" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="hero-context">
+                        <div class="hero-context__meta">
+                            <span class="hero-context__title"><span class="hero-context__live" aria-hidden="true"></span>Quantum machine</span>
+                            <span class="hero-context__detail">Live loop generated with Mallow</span>
+                        </div>
+                        <a class="hero-context__link" href="{% url 'case_studies' %}">Mallow case study <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -33,13 +52,69 @@
     <div class="container">
         <div class="text-center mb-5">
             <span class="badge bg-secondary mb-2">Our Expertise</span>
-            <h2 class="display-6 fw-bold">Specialized Experience Across Industries</h2>
-            <p class="lead text-muted mx-auto" style="max-width: 700px;">
-                We bring deep technical expertise and regulatory knowledge to complex data challenges
+            <h2 class="display-6 fw-bold">Specialized Experience Across AI and Regulated Industries</h2>
+            <p class="lead text-muted mx-auto" style="max-width: 720px;">
+                We bring deep technical and regulatory expertise to AI video systems, agent infrastructure, compliance and data platforms
             </p>
         </div>
         
         <div class="row g-4">
+            <!-- AI Card 1 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-light shadow-sm">
+                    <div class="card-body">
+                        <div class="text-primary mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-camera-video" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 2 2v.5l2.646-1.323A.5.5 0 0 1 15 4.618v6.764a.5.5 0 0 1-.854.441L11 10.5V11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5zm2-1a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="fs-5 fw-semibold">AI Video Systems</h3>
+                        <p class="text-muted small mb-2">Closed-loop generative video</p>
+                        <p class="small text-muted">
+                            Audio-first production pipelines with timed shots, consistent cast, editorial gates and cost telemetry for marketing teams.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Card 2 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-light shadow-sm">
+                    <div class="card-body">
+                        <div class="text-primary mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-cpu" viewBox="0 0 16 16">
+                                <path d="M5 0a.5.5 0 0 1 .5.5V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2h.5a2 2 0 0 1 2 2v.5h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v.5a2 2 0 0 1-2 2h-.5v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14H4a2 2 0 0 1-2-2v-.5H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2V4a2 2 0 0 1 2-2h.5V.5A.5.5 0 0 1 5 0m-.5 3A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 11.5 3h-7"/>
+                                <path d="M5 5h6v6H5z"/>
+                            </svg>
+                        </div>
+                        <h3 class="fs-5 fw-semibold">Agent Infrastructure</h3>
+                        <p class="text-muted small mb-2">Local harnesses and tool gateways</p>
+                        <p class="small text-muted">
+                            Agent harnesses, MCP gateways, memory, safety filters and scoped permissions for dependable autonomous work.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Card 3 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-light shadow-sm">
+                    <div class="card-body">
+                        <div class="text-primary mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-shield-check" viewBox="0 0 16 16">
+                                <path d="M5.338 1.59a61.44 61.44 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.725 10.725 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a.55.55 0 0 0 .101.025.615.615 0 0 0 .1-.025c.076-.023.174-.061.294-.118.24-.113.547-.29.893-.533a10.726 10.726 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.775 11.775 0 0 1-2.517 2.453 7.159 7.159 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7.158 7.158 0 0 1-1.048-.625 11.777 11.777 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 62.456 62.456 0 0 1 5.072.56z"/>
+                                <path d="M10.354 6.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7 8.793l2.646-2.647a.5.5 0 0 1 .708 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="fs-5 fw-semibold">Regulated AI &amp; Compliance</h3>
+                        <p class="text-muted small mb-2">Gate-controlled AI workflows</p>
+                        <p class="small text-muted">
+                            Consent, provenance, audit trails and human approval gates for finance, legal and healthcare.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Card 1 -->
             <div class="col-md-6 col-lg-4">
                 <div class="card h-100 border-light shadow-sm">
@@ -102,64 +177,105 @@
 </section>
 
 <!-- Approach Section -->
-<section id="approach" class="py-5 py-md-7 bg-black">
+<section id="approach" class="approach-section py-5 py-md-7 bg-black">
     <div class="container">
-        <div class="row g-5 align-items-center">
-            <div class="col-lg-6">
-                <img src="{% static 'images/technology_war_room.png' %}" class="img-fluid rounded" alt="Personalized consultation">
+        <div class="row align-items-end g-4 mb-5">
+            <div class="col-lg-8">
+                <span class="badge bg-secondary mb-2">Our Approach</span>
+                <h2 class="display-6 fw-bold mb-0">Premier Service from Start to Finish</h2>
             </div>
-            <div class="col-lg-6">
-                <span class="badge bg-secondary mb-3">Our Approach</span>
-                <h2 class="display-6 fw-bold mb-3">Premier Service from Start to Finish</h2>
-                <p class="lead text-muted mb-4">
-                    As a boutique consultancy, we provide personalized attention and tailored solutions that larger firms
-                    simply can't match. We take the time to understand your unique challenges and business goals.
+            <div class="col-lg-4">
+                <p class="text-muted mb-0">
+                    As a boutique consultancy, we provide personalized attention and tailored solutions
+                    that larger firms simply can't match. We take the time to understand your unique
+                    challenges and business goals.
                 </p>
-                
-                <div class="mb-4">
-                    <!-- Approach Item 1 -->
-                    <div class="mb-4">
-                        <h3 class="fs-6 fw-semibold border-start border-primary border-3 ps-3">Direct Communication</h3>
-                        <p class="small text-muted">
-                            Work directly with our senior consultants throughout your project—no layers of account managers or unnecessary bureaucracy. We believe in transparent, efficient communication.
-                        </p>
-                    </div>
-                    
-                    <!-- Approach Item 2 -->
-                    <div class="mb-4">
-                        <h3 class="fs-6 fw-semibold border-start border-primary border-3 ps-3">Custom Solutions</h3>
-                        <p class="small text-muted">
-                            We don't offer one-size-fits-all packages—every solution is built specifically for your unique business challenges and technical requirements. Our tailored approach ensures optimal results.
-                        </p>
-                    </div>
-                    
-                    <!-- Approach Item 3 - Fractional CTO -->
-                    <div class="mb-4">
-                        <h3 class="fs-6 fw-semibold border-start border-primary border-3 ps-3">Fractional CTO Services</h3>
-                        <p class="small text-muted">
-                            Access executive-level technology leadership without the full-time cost. Our fractional CTO services provide strategic guidance, technology roadmapping, and technical leadership tailored to your growth stage and budget constraints.
-                        </p>
-                    </div>
-                    
-                    <!-- Approach Item 4 - Agile Methodology -->
-                    <div class="mb-4">
-                        <h3 class="fs-6 fw-semibold border-start border-primary border-3 ps-3">Agile Methodology</h3>
-                        <p class="small text-muted">
-                            We embrace agile principles to deliver value quickly and adapt to changing requirements. Our iterative approach ensures continuous improvement, transparent progress tracking, and regular stakeholder feedback throughout the development lifecycle.
-                        </p>
-                    </div>
-                    
-                    <!-- Approach Item 5 - Regulatory Expertise -->
-                    <div>
-                        <h3 class="fs-6 fw-semibold border-start border-primary border-3 ps-3">Regulatory Expertise</h3>
-                        <p class="small text-muted">
-                            Navigate complex compliance requirements with our specialized industry knowledge in HIPAA, GDPR, SOC 2, and other regulatory frameworks. We build compliance into your solutions from the ground up.
-                        </p>
-                    </div>
-                </div>
-                
-                <button class="btn btn-outline-secondary">Learn About Our Process</button>
             </div>
+        </div>
+
+        <div class="approach-board" data-approach-board>
+            <div class="approach-graph-wrap" aria-hidden="true">
+                <div class="approach-graph">
+                    <svg viewBox="0 0 420 520" preserveAspectRatio="none" focusable="false">
+                        <path class="approach-graph__edge" data-graph-step="1" d="M190 88 C190 130 240 130 240 172"></path>
+                        <path class="approach-graph__edge" data-graph-step="2" d="M240 218 C240 260 210 260 210 302"></path>
+                        <path class="approach-graph__edge" data-graph-step="3" d="M210 348 C210 390 250 390 250 432"></path>
+                        <path class="approach-graph__edge approach-graph__edge--loop" data-graph-step="4" d="M180 455 C45 455 40 65 115 65"></path>
+
+                        <g class="approach-graph__node is-active" data-graph-step="1">
+                            <rect x="120" y="42" width="140" height="46" rx="10"></rect>
+                            <text class="approach-graph__num" x="138" y="70">01</text>
+                            <text class="approach-graph__label" x="162" y="70">Frame</text>
+                            <line class="approach-graph__port" x1="260" y1="65" x2="420" y2="65"></line>
+                            <circle class="approach-graph__dot" cx="414" cy="65" r="4"></circle>
+                        </g>
+                        <g class="approach-graph__node" data-graph-step="2">
+                            <rect x="170" y="172" width="140" height="46" rx="10"></rect>
+                            <text class="approach-graph__num" x="188" y="200">02</text>
+                            <text class="approach-graph__label" x="212" y="200">Build</text>
+                            <line class="approach-graph__port" x1="310" y1="195" x2="420" y2="195"></line>
+                            <circle class="approach-graph__dot" cx="414" cy="195" r="4"></circle>
+                        </g>
+                        <g class="approach-graph__node" data-graph-step="3">
+                            <rect x="140" y="302" width="140" height="46" rx="10"></rect>
+                            <text class="approach-graph__num" x="158" y="330">03</text>
+                            <text class="approach-graph__label" x="182" y="330">Harden</text>
+                            <line class="approach-graph__port" x1="280" y1="325" x2="420" y2="325"></line>
+                            <circle class="approach-graph__dot" cx="414" cy="325" r="4"></circle>
+                        </g>
+                        <g class="approach-graph__node" data-graph-step="4">
+                            <rect x="180" y="432" width="140" height="46" rx="10"></rect>
+                            <text class="approach-graph__num" x="198" y="460">04</text>
+                            <text class="approach-graph__label" x="222" y="460">Operate</text>
+                            <line class="approach-graph__port" x1="320" y1="455" x2="420" y2="455"></line>
+                            <circle class="approach-graph__dot" cx="414" cy="455" r="4"></circle>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <ol class="approach-steps">
+                <li class="approach-step is-active" data-approach-step="1" tabindex="0">
+                    <span class="approach-step__num">01</span>
+                    <div class="approach-step__body">
+                        <div class="approach-step__head">
+                            <h3 class="approach-step__title">Frame the constraint</h3>
+                            <span class="approach-step__artifact">Architecture brief</span>
+                        </div>
+                        <p class="approach-step__text">Constraint, risk and architecture in one brief.</p>
+                    </div>
+                </li>
+                <li class="approach-step" data-approach-step="2" tabindex="0">
+                    <span class="approach-step__num">02</span>
+                    <div class="approach-step__body">
+                        <div class="approach-step__head">
+                            <h3 class="approach-step__title">Build the real thing</h3>
+                            <span class="approach-step__artifact">Working prototype</span>
+                        </div>
+                        <p class="approach-step__text">Working prototype against real data, not a slide deck.</p>
+                    </div>
+                </li>
+                <li class="approach-step" data-approach-step="3" tabindex="0">
+                    <span class="approach-step__num">03</span>
+                    <div class="approach-step__body">
+                        <div class="approach-step__head">
+                            <h3 class="approach-step__title">Harden what matters</h3>
+                            <span class="approach-step__artifact">Eval + audit suite</span>
+                        </div>
+                        <p class="approach-step__text">Evals, approval gates, audit trails and compliance controls.</p>
+                    </div>
+                </li>
+                <li class="approach-step" data-approach-step="4" tabindex="0">
+                    <span class="approach-step__num">04</span>
+                    <div class="approach-step__body">
+                        <div class="approach-step__head">
+                            <h3 class="approach-step__title">Operate the loop</h3>
+                            <span class="approach-step__artifact">Production runbook</span>
+                        </div>
+                        <p class="approach-step__text">Ship, measure and refine. The first release starts the next loop.</p>
+                    </div>
+                </li>
+            </ol>
         </div>
     </div>
 </section>
@@ -171,57 +287,71 @@
             <span class="badge bg-secondary mb-2">Selected Projects</span>
             <h2 class="display-6 fw-bold">Our Work Speaks for Itself</h2>
             <p class="lead text-muted mx-auto" style="max-width: 700px;">
-                A glimpse at some of our most impactful projects across industries
+                Current AI products alongside the national-scale systems behind them
             </p>
         </div>
         
         <div class="row g-4">
             <!-- Project Card 1 -->
             <div class="col-md-6 col-lg-4">
-                <div class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
-                    <div class="card-img-top position-relative" style="padding-top: 56.25%;">
-                        <img src="{% static 'images/telemed.jpg' %}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" alt="Healthcare data platform">
+                <article class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
+                    <div class="card-img-top position-relative" style="padding-top: 56.25%; background: #0b1219;">
+                        <video class="position-absolute top-0 start-0 w-100 h-100 project-card-media"
+                               poster="{% static 'images/mallow-sample.jpg' %}"
+                               autoplay muted loop playsinline preload="metadata"
+                               data-ambient-video
+                               aria-label="Sample AI video cut built with Mallow">
+                            <source src="{% static 'video/mallow-sample.mp4' %}" type="video/mp4">
+                        </video>
                     </div>
                     <div class="card-body">
-                        <span class="badge bg-secondary mb-2">Healthcare</span>
-                        <h3 class="fs-5 fw-semibold">HIPAA-Compliant Data Platform</h3>
-                        <p class="small text-muted">
-                            Secure patient data management system for a multi-state healthcare provider
+                        <span class="badge bg-secondary mb-2">AI Video Systems</span>
+                        <h3 class="fs-5 fw-semibold">Mallow</h3>
+                        <p class="small text-muted mb-0">
+                            Closed-loop AI video system for marketing: audio-first production, timed shots,
+                            consistent cast and cost visibility.
                         </p>
                     </div>
-                </div>
+                </article>
             </div>
         
             <!-- Project Card 2 -->
             <div class="col-md-6 col-lg-4">
-                <div class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
-                    <div class="card-img-top position-relative" style="padding-top: 56.25%;">
-                        <img src="{% static 'images/chivo.jpg' %}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" alt="Blockchain wallet">
+                <article class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
+                    <div class="card-img-top position-relative" style="padding-top: 56.25%; background: #0b1219;">
+                        <video class="position-absolute top-0 start-0 w-100 h-100 project-card-media"
+                               poster="{% static 'images/kidecon-map.jpg' %}"
+                               autoplay muted loop playsinline preload="metadata"
+                               data-ambient-video
+                               aria-label="KidEconomy kingdom map animation">
+                            <source src="{% static 'video/kidecon-map.mp4' %}" type="video/mp4">
+                        </video>
                     </div>
                     <div class="card-body">
-                        <span class="badge bg-secondary mb-2">Government</span>
-                        <h3 class="fs-5 fw-semibold">National Digital Wallet</h3>
-                        <p class="small text-muted">
-                            Blockchain-based digital identity and payment system for a national government
+                        <span class="badge bg-secondary mb-2">Fintech</span>
+                        <h3 class="fs-5 fw-semibold">KidEconomy</h3>
+                        <p class="small text-muted mb-0">
+                            Parent-guided digital economy for kids with chores, escrow, marketplace flows,
+                            guardian consent and audit trails.
                         </p>
                     </div>
-                </div>
+                </article>
             </div>
         
             <!-- Project Card 3 -->
             <div class="col-md-6 col-lg-4">
-                <div class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
+                <article class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
                     <div class="card-img-top position-relative" style="padding-top: 56.25%;">
-                        <img src="{% static 'images/onboard_id.png' %}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" alt="Fintech compliance">
+                        <img src="{% static 'images/chivo.jpg' %}" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" alt="Chivo national digital wallet">
                     </div>
                     <div class="card-body">
-                        <span class="badge bg-secondary mb-2">Fintech</span>
-                        <h3 class="fs-5 fw-semibold">KYC/AML Compliance System</h3>
-                        <p class="small text-muted">
-                            Automated compliance verification for an international financial services provider
+                        <span class="badge bg-secondary mb-2">Government</span>
+                        <h3 class="fs-5 fw-semibold">Chivo - National Digital Wallet</h3>
+                        <p class="small text-muted mb-0">
+                            Blockchain-based digital identity and payment system for a national government
                         </p>
                     </div>
-                </div>
+                </article>
             </div>
         </div>
         
@@ -243,8 +373,8 @@
                     compliance saved us countless hours and potential regulatory headaches."
                 </blockquote>
                 <div>
-                    <p class="fw-medium mb-0">Dr. Sarah Johnson</p>
-                    <p class="small text-muted">CTO, MedTech Innovations</p>
+                    <p class="fw-medium mb-0">Dr. Sarah J.</p>
+                    <p class="small text-muted">MedTech Innovations</p>
                 </div>
             </div>
         </div>
@@ -308,4 +438,5 @@
         </div>
     </div>
 </section>
+<script src="{% static 'js/home.js' %}"></script>
 {% endblock %}
