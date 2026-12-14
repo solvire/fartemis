@@ -157,57 +157,73 @@ footer .nav-link {
   line-height: 1.7;
 }
 
-.hero-actions .btn {
+/* Unified button system */
+.btn {
+  --bs-btn-font-weight: 500;
+  --bs-btn-line-height: 1.2;
+  --bs-btn-border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  padding: 0.78rem 1.25rem;
-  border-radius: 8px;
-  font-size: 0.88rem;
-  font-weight: 500;
-  line-height: 1.2;
   letter-spacing: 0;
-  box-shadow: none;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.hero-actions .btn-primary {
+.btn:not(.btn-sm):not(.btn-lg) {
+  --bs-btn-padding-y: 0.72rem;
+  --bs-btn-padding-x: 1.15rem;
+  --bs-btn-font-size: 0.9rem;
+}
+
+.btn-primary {
+  --bs-btn-color: #f7fafc;
   --bs-btn-bg: #2a5d8a;
   --bs-btn-border-color: #467aa6;
+  --bs-btn-hover-color: #f7fafc;
   --bs-btn-hover-bg: #346d9e;
   --bs-btn-hover-border-color: #5a8db8;
   --bs-btn-focus-shadow-rgb: 126, 166, 204;
+  --bs-btn-active-color: #f7fafc;
   --bs-btn-active-bg: #224d73;
   --bs-btn-active-border-color: #2a5d8a;
-  color: #f7fafc;
+  --bs-btn-disabled-color: #f7fafc;
+  --bs-btn-disabled-bg: #2a5d8a;
+  --bs-btn-disabled-border-color: #467aa6;
 }
 
-.hero-actions .btn-outline-secondary {
+.btn-outline-secondary {
   --bs-btn-color: #d6e0e8;
   --bs-btn-border-color: rgba(255, 255, 255, 0.24);
   --bs-btn-hover-color: #ffffff;
   --bs-btn-hover-bg: rgba(255, 255, 255, 0.07);
   --bs-btn-hover-border-color: rgba(255, 255, 255, 0.42);
   --bs-btn-focus-shadow-rgb: 126, 166, 204;
+  --bs-btn-active-color: #ffffff;
   --bs-btn-active-bg: rgba(255, 255, 255, 0.1);
   --bs-btn-active-border-color: rgba(255, 255, 255, 0.42);
+  --bs-btn-disabled-color: rgba(255, 255, 255, 0.4);
+  --bs-btn-disabled-border-color: rgba(255, 255, 255, 0.15);
 }
 
-.hero-actions .btn:hover {
+.btn:hover {
   transform: translateY(-1px);
 }
 
-.hero-actions .btn:active {
+.btn:active {
   transform: translateY(0);
 }
 
-.hero-btn-arrow {
+.btn-arrow {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
   display: inline-block;
   transition: transform 0.2s ease;
 }
 
-.hero-actions .btn:hover .hero-btn-arrow {
+.btn:hover .btn-arrow,
+.hero-context__link:hover .btn-arrow {
   transform: translateX(3px);
 }
 
@@ -308,15 +324,6 @@ footer .nav-link {
 .hero-context__link:hover {
   border-color: #ffffff;
   color: #ffffff;
-}
-
-.hero-context__link span {
-  display: inline-block;
-  transition: transform 0.2s ease;
-}
-
-.hero-context__link:hover span {
-  transform: translateX(3px);
 }
 
 @keyframes heroGlow {
