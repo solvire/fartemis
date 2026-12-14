@@ -1,0 +1,173 @@
+{% extends 'pages/case_study_base.html' %}
+{% load static %}
+
+{% block category %}<span class="badge bg-primary">Legal AI</span>{% endblock %}
+{% block year %}2026{% endblock %}
+{% block status %}Internal legal-engineering workspace{% endblock %}
+
+{% block hero_title %}Lexor: gate-controlled legal drafting on Git{% endblock %}
+{% block subtitle %}A docs-as-code legal engineering workspace that keeps drafting, verification and ratification behind explicit human gates.{% endblock %}
+{% block summary %}Lexor is an internal legal-engineering platform built for the KidEconomy protocol. It keeps a governed legal corpus in Git, uses LangGraph agents to draft and review documents against a SALI-anchored taxonomy and precedent corpus, and forces missing facts, unverified citations and unexecuted legal structures to be marked rather than invented. Drafts move through branch-based PRs and human or counsel gates, ending in dated counsel export packages; the tool does not publish or ratify documents on its own.{% endblock %}
+
+{% block hero_actions %}
+<a href="{% url 'users:contact' %}" class="btn btn-outline-secondary">Discuss a similar workflow</a>
+<a href="{% url 'case_studies' %}" class="btn btn-outline-secondary">All case studies</a>
+{% endblock %}
+
+{% block hero_media %}
+<video poster="{% static 'images/lexor-film.jpg' %}"
+       autoplay muted loop playsinline preload="metadata"
+       aria-label="Lexor gate-controlled legal AI animation">
+    <source src="{% static 'video/lexor-film.mp4' %}" type="video/mp4">
+</video>
+{% endblock %}
+{% block media_caption %}Procedural 14-second loop: abstract clause bars, verification checkpoints and a sealed hash ring. No legal data or readable documents appear.{% endblock %}
+
+{% block stack %}
+<span class="badge bg-secondary">FastAPI</span>
+<span class="badge bg-secondary">Next.js 16</span>
+<span class="badge bg-secondary">React 19</span>
+<span class="badge bg-secondary">LangGraph</span>
+<span class="badge bg-secondary">ChromaDB</span>
+<span class="badge bg-secondary">MCP</span>
+<span class="badge bg-secondary">GitHub API</span>
+<span class="badge bg-secondary">Modal / vLLM</span>
+<span class="badge bg-secondary">Typer CLI</span>
+{% endblock %}
+
+{% block proof_items %}
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">5</span>
+    <span class="case-study-proof__label">verification and control gates</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">6</span>
+    <span class="case-study-proof__label">document blueprints</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">22</span>
+    <span class="case-study-proof__label">role-gated MCP tools</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">835</span>
+    <span class="case-study-proof__label">test definitions across the suite</span>
+</div>
+{% endblock %}
+
+{% block body_content %}
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">01 / The problem</span>
+    <h2>Legal drafting is a verification problem before it is a writing problem</h2>
+    <p class="case-study-lead">
+        Pre-execution red-team audits caught concrete model failures before they reached counsel:
+        invented contact details across roughly eight consumer documents, a memory-cited law that
+        propagated into thirteen task descriptions and a catalog, a policy asserting a
+        bankruptcy-remote trust whose documents were unsigned, and invented vendor and retention
+        details.
+    </p>
+    <blockquote class="case-study-quote">
+        <p>Missing facts are marked, not invented.</p>
+    </blockquote>
+    <p>
+        Lexor codifies nine anti-hallucination failure patterns (H1-H9) and a reviewer checklist for
+        every draft PR. Source verification is a task, missing information is an explicit marker,
+        and ratification stays a human or counsel decision.
+    </p>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">02 / How it works</span>
+    <h2>Draft, gate, challenge, export</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Docs-as-code on Git</h3>
+            <p>Drafts move through branches, commits and PRs; main is protected and atomic multi-file commits use the GitHub Git Tree API. The corpus, checklists, plans and review state live in the repository, with every change reviewable and reversible.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Five gates</h3>
+            <p>G1 requires a reviewed plan PR before execution. G2 resolves dependencies only against checked checklist rows. G3 requires a verification memo before citing legal authority. G4 enforces inline anti-hallucination markers. G5 keeps ratification with human or counsel review.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Multi-agent drafting</h3>
+            <p>A six-node Architect graph runs strategist, scavenger, researcher check, fetcher, drafter and compliance checker with human-in-the-loop approval before PR creation. Profile-driven compliance, red-team and stress-test agents refine work, and findings close into capped review rounds.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Counsel export</h3>
+            <p>A CLI command flips markable documents to LEGAL_REVIEW, copies markdown, converts to DOCX and PDF, and writes a dated export with a transmittal and manifest recording the source commit and per-document SHA-256 hashes.</p>
+        </div>
+    </div>
+    <p>
+        The anti-hallucination vocabulary is explicit: <code>[PLACEHOLDER: what to supply]</code>,
+        <code>[VERIFY: citation]</code>, <code>[GATE: reason]</code>,
+        <code>[TO BE POPULATED: source]</code> and <code>[SUMMARY: ...]</code>. Counsel export scans
+        bracket placeholders into a manifest and transmittal legend, so what is unknown stays visible
+        at handoff.
+    </p>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">03 / Under the hood</span>
+    <h2>Source-grounded context and controlled tools</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Git as the system of record</h3>
+            <p>Legal corpus files, plans, registries and review state are Git artifacts; there is no relational database. Runtime artifacts such as edit locks, local ChromaDB state and MCP token audit logs live outside Git by design.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Tiered context loading</h3>
+            <p>Local embeddings and ChromaDB retrieve statutes, precedents and pattern libraries with authority weighting. A T0/T1/T2 context loader cut always-on prompt context from roughly 437,000 characters to about 16,600 in benchmarks, a 96% reduction.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Taxonomy and blueprints</h3>
+            <p>A SALI LMSS-anchored taxonomy carries provenance and lifecycle metadata, plus a curated extensions layer. Six blueprints define 81 required-document rows across corporate, PBC, LLC, DAO, DST and consumer-compliance phases.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Self-hosted legal model</h3>
+            <p>An optional analysis tier routes compliance and red-team agents to SaulLM-54B on Modal (2x A100 80GB, vLLM) with a custom prompt adapter. It falls back to DeepSeek when unavailable; it is wired as an optional tier, not always-on on-prem infrastructure.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>MCP tools and RBAC</h3>
+            <p>22 FastMCP tools span blueprint, read-only, write and drafting tiers, with admin, staff, legal and system roles, bearer JWTs, per-token revocation and a token-lifecycle audit log. A Typer CLI and Next.js workspace expose the same core operations.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Assessment and sources</h3>
+            <p>Document triage uses a five-way verdict and an append-only assessment ledger. Research clients cover Tavily search, SEC EDGAR and CourtListener, with verification memos required before citation.</p>
+        </div>
+    </div>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">04 / Status and boundaries</span>
+    <h2>Shipped workflow, open counsel gates</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Shipped today</h3>
+            <ul class="case-study-list">
+                <li>Branch-protected docs-as-code Git workflow and atomic commits</li>
+                <li>Five-gate workflow, anti-hallucination markers and red-team review protocol</li>
+                <li>Six-node Architect pipeline with human-in-the-loop approval</li>
+                <li>Compliance, red-team and stress-test refinement with capped report-to-plan rounds</li>
+                <li>Source-grounded retrieval, SALI taxonomy, six blueprints and counsel export CLI</li>
+                <li>22 MCP tools, role gating, JWT revocation and assessment triage v1</li>
+            </ul>
+        </div>
+        <div class="case-study-panel">
+            <h3>Open gates and roadmap</h3>
+            <ul class="case-study-list">
+                <li>Outputs are unratified drafts in LEGAL_REVIEW; nothing authorizes publication to real users</li>
+                <li>Open counsel gates include trust and custody, consent method, provider-status analysis, school channel and tokenomics</li>
+                <li>The COPPA eCFR verification memo is marked BLOCKED pending counsel confirmation</li>
+                <li>Phase 16 MCP modularization, ACLs, rate limits, per-call audit and streamable HTTP are planned</li>
+                <li>Lexor is an internal tool behind a GitHub OAuth whitelist, not a self-serve public SaaS</li>
+            </ul>
+        </div>
+    </div>
+    <p>
+        The 81 figure counts required-document rows across six blueprints, not 81 unique documents.
+        The 835 figure counts test definitions, not a pass count. The 96% context reduction and
+        precedent benchmarks are historical measurements, not runtime guarantees.
+    </p>
+</section>
+{% endblock %}
+
+{% block cta_title %}Working through a high-stakes workflow?{% endblock %}

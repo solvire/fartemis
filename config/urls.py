@@ -32,6 +32,12 @@ urlpatterns = [
 
     ## case studies
     path("case-studies/", TemplateView.as_view(template_name="pages/case_studies.html"), name="case_studies"),
+    # mallow case study
+    path("case-study-mallow/", TemplateView.as_view(template_name="pages/case_study_mallow.html"), name="case_study_mallow"),
+    # kideconomy case study
+    path("case-study-kideconomy/", TemplateView.as_view(template_name="pages/case_study_kideconomy.html"), name="case_study_kideconomy"),
+    # lexor case study
+    path("case-study-lexor/", TemplateView.as_view(template_name="pages/case_study_lexor.html"), name="case_study_lexor"),
     # chivo case study
     path("case-study-chivo-wallet/", TemplateView.as_view(template_name="pages/case_study_chivo_wallet.html"), name="case_study_chivo_wallet"),
     # netki case study

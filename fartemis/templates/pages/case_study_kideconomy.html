@@ -1,0 +1,172 @@
+{% extends 'pages/case_study_base.html' %}
+{% load static %}
+
+{% block category %}<span class="badge bg-success">Fintech</span>{% endblock %}
+{% block year %}2026{% endblock %}
+{% block status %}Private beta / production build{% endblock %}
+
+{% block hero_title %}KidEconomy: a parent-gated economy for kids{% endblock %}
+{% block subtitle %}A Django family platform where kids earn, save, deal and sell inside a guardian-approved, tribe-scoped marketplace.{% endblock %}
+{% block summary %}KidEconomy lets kids complete chores and tasks, make parent-verified deals, and buy or sell in tribe-scoped shops using closed-loop platform tokens. Guardians control accounts through age tiers, consent, verification gates and staff-reviewed retention workflows, while a separate local Hermes agent runtime and FastAPI hub add edge-side AI, Discord routing, MCP tool gating and a lesson network.{% endblock %}
+
+{% block hero_actions %}
+<a href="https://kidecon.me" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Visit KidEconomy</a>
+<a href="{% url 'case_studies' %}" class="btn btn-outline-secondary">All case studies</a>
+{% endblock %}
+
+{% block hero_media %}
+<video poster="{% static 'images/kidecon-map.jpg' %}"
+       autoplay muted loop playsinline preload="metadata"
+       aria-label="KidEconomy kingdom map animation">
+    <source src="{% static 'video/kidecon-map.mp4' %}" type="video/mp4">
+</video>
+{% endblock %}
+{% block media_caption %}Kingdom map intro animation used on the KidEconomy front door; districts link into live strategy, marketplace and learning routes.{% endblock %}
+
+{% block stack %}
+<span class="badge bg-secondary">Django 5.2</span>
+<span class="badge bg-secondary">DRF</span>
+<span class="badge bg-secondary">PostgreSQL</span>
+<span class="badge bg-secondary">Redis</span>
+<span class="badge bg-secondary">Alpine.js</span>
+<span class="badge bg-secondary">Bootstrap 5</span>
+<span class="badge bg-secondary">LangGraph</span>
+<span class="badge bg-secondary">Replicate</span>
+<span class="badge bg-secondary">OpenAI</span>
+<span class="badge bg-secondary">Hermes Agent</span>
+<span class="badge bg-secondary">FastAPI Hub</span>
+<span class="badge bg-secondary">MCP</span>
+{% endblock %}
+
+{% block proof_items %}
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">158</span>
+    <span class="case-study-proof__label">live routes in the dated code scan</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">19</span>
+    <span class="case-study-proof__label">policy documents published</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">12</span>
+    <span class="case-study-proof__label">tier-gated MCP tools in the hub</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">897</span>
+    <span class="case-study-proof__label">tests passing at last recorded full run</span>
+</div>
+{% endblock %}
+
+{% block body_content %}
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">01 / The problem</span>
+    <h2>Kids get digital rewards, but not a safe place to practice economic decisions</h2>
+    <p class="case-study-lead">
+        KidEconomy gives children practical experience with work, agreements, pricing and saving
+        without exposing them to open wallet-to-wallet payments, strangers, off-platform solicitation
+        or uncontrolled personal data.
+    </p>
+    <p>
+        The product is shaped around two loops. Chores and tasks become parent-verified deals that pay
+        tokens; tribe-scoped listings become contracts that move tokens into escrow until the work or
+        goods are verified. Age tiers, guardian consent and visibility rings sit around both loops.
+    </p>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">02 / The system</span>
+    <h2>Built as a family economy</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Guardian consent and age tiers</h3>
+            <p>Date of birth drives U13, 13+, 16+ and 18+ tiers. U13 accounts require a linked guardian with a verified primary email; granting consent requires guardian KYC and stores a consent snapshot. A 30-day SLA cron handles stale cases and staff-reviewed deletion purges child PII and media.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Deals, escrow and settlement</h3>
+            <p>Accepting a contract locks offered tokens from both sides into the author's tribe treasurer wallet as escrow and creates per-unit obligations. Settlement runs when non-rejected obligations are approved; same-tribe trades pay instantly, while cross-tribe payouts use reputation and 24h-volume watermarks. Daily expiry cron refunds both sides and writes an audit action.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Marketplace and visibility rings</h3>
+            <p>Products, catalogs, stock and checkout exist end to end. Visibility is Ring 1 tribe only, Ring 2 allied network, Ring 3 public limited to 16+/retail; child-owned vendors cannot use Ring 3. Checkout re-checks ring and catalog visibility before creating a token-for-product contract and moving funds to escrow.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Kingdom map and quest layer</h3>
+            <p>An interactive map template renders 10 district nodes over the kingdom map video, opens lore modals and links into live routes. The quest system currently has one live onboarding quest that rewards tokens; the map is a navigable front door, not a persistent game-state engine.</p>
+        </div>
+    </div>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">03 / The agent layer</span>
+    <h2>Reasoning on the edge, control in the hub</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Local Hermes runtime</h3>
+            <p>A client-side sidecar runs a tiered cognitive cycle: orient, plan, execute, reflect, learn and respond. Persona and memory live in local Markdown and JSON files with keyword indexing, not a server database. A deterministic PII scrub runs at push time and ingress/egress pass through a fail-closed safety LLM firewall.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>FastAPI coordination hub</h3>
+            <p>The hub handles agent registration, per-agent and per-user JWTs, a tier-gated MCP tool gateway, message brokering, Discord DM routing, skill discovery, lessons and telemetry with field and free-text redaction. The hub routes and gates; it does not run the user's reasoning.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Scoped tools and permissions</h3>
+            <p>The MCP gateway uses one tool registry with tier-derived access and separate secrets for agent and user tokens. User scripts pass through a permission gate with a 60-second timeout and first-run approval. The sandbox is a permission gate, not OS-level isolation.</p>
+        </div>
+    </div>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">04 / Safety, media and operations</span>
+    <h2>Trust and safety treated as architecture</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Audit, policy and retention</h3>
+            <p>Staff writes in the Donut console append audit rows with actor, action, generic target, before/after values, reason, IP and user agent in the same transaction. Contract lifecycle actions and email attempts are recorded separately. The site publishes 19 policy documents plus a policy catalog.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Image generation and privacy</h3>
+            <p>Avatars use Replicate Flux Kontext Pro with age-appropriate prompt templates, a term blocklist and immediate deletion of legacy selfies; onboarding prefers a base-image URL with no stored selfie. Tribe art uses FLUX with OpenAI moderation and sanitization. Product uploads are re-encoded to EXIF-free square JPEGs and staged through a review state machine.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Disaster recovery and testing</h3>
+            <p>A nightly Django job encrypts a pg_dump with age and uploads it to S3, targeting RPO under 24 hours and RTO around one hour; a restore drill was verified on 2026-11-11. The main app has 897 passing tests at last recorded full run, plus separate agent and hub suites.</p>
+        </div>
+    </div>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">05 / Status and boundaries</span>
+    <h2>What is live today and what is not</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Shipped today</h3>
+            <ul class="case-study-list">
+                <li>Age-tiered accounts, guardian consent gates, consent snapshots and 30-day retention cron</li>
+                <li>Deals, escrow, obligation verification, settlement watermarks and expiry refunds</li>
+                <li>Tribe marketplace, visibility rings, checkout and staff vendor controls</li>
+                <li>Local Hermes runtime, FastAPI hub, tiered MCP gateway and Discord routing</li>
+                <li>Avatar, tribe art and product image pipelines, staff audit rows and DR backup code</li>
+            </ul>
+        </div>
+        <div class="case-study-panel">
+            <h3>Design-only, stubbed or roadmap</h3>
+            <ul class="case-study-list">
+                <li>Blockchain and tokenomics are design-only: no chain client, wallet signing, smart contracts or on-chain escrow</li>
+                <li>Platform tokens are closed-loop; there is no cash-out, fiat rail, card or payment integration</li>
+                <li>KYC provider integration is a stub seam; staff review and a dev-only callback exist</li>
+                <li>One live quest; bounty, dispute and courthouse workflows are schema or roadmap only</li>
+                <li>Consent revocation, chat consent/PII scanning and product image classifiers remain open</li>
+                <li>Skill evaluation and some hub MCP handlers are stubs; DR job ships disabled pending enablement</li>
+            </ul>
+        </div>
+    </div>
+    <p>
+        At the last recorded full test run, 897 tests passed, 22 failed from pre-existing provider and
+        environment issues, and 3 were skipped. The 158-route count comes from a dated route scan.
+        The 19 policy pages are commitments and controls; they are not proof that every roadmap feature
+        is shipped.
+    </p>
+</section>
+{% endblock %}
+
+{% block cta_title %}Building a trust-heavy fintech product?{% endblock %}

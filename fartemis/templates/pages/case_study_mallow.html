@@ -1,0 +1,168 @@
+{% extends 'pages/case_study_base.html' %}
+{% load static %}
+
+{% block category %}<span class="badge bg-info">AI Video Systems</span>{% endblock %}
+{% block year %}2026{% endblock %}
+{% block status %}Production engine live / loop roadmap{% endblock %}
+
+{% block hero_title %}Mallow: audio-first ad production built to iterate{% endblock %}
+{% block subtitle %}A Python and PostgreSQL pipeline that turns a script and one audio track into finished captioned vertical ads.{% endblock %}
+{% block summary %}Mallow is an audio-first production system for short marketing video ads. It takes a script plus a song, instrumental, voiceover or supplied track, generates cast-consistent stills and image-to-video clips against that track, and assembles them under the uncut audio with captions drawn in the edit. The production path and local platform exports are implemented and shown by four worked builds; publishing integrations and the performance feedback loop remain roadmap.{% endblock %}
+
+{% block hero_actions %}
+<a href="https://mallow.dtac.io" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Visit Mallow</a>
+<a href="{% url 'case_studies' %}" class="btn btn-outline-secondary">All case studies</a>
+{% endblock %}
+
+{% block hero_media %}
+<video poster="{% static 'images/mallow-sample.jpg' %}"
+       autoplay muted loop playsinline preload="metadata"
+       aria-label="Sample AI video cut built with Mallow">
+    <source src="{% static 'video/mallow-sample.mp4' %}" type="video/mp4">
+</video>
+{% endblock %}
+{% block media_caption %}Sample cut preview from a Mallow build. The cat ad was one of four worked song-ad builds.{% endblock %}
+
+{% block stack %}
+<span class="badge bg-secondary">FastAPI</span>
+<span class="badge bg-secondary">PostgreSQL</span>
+<span class="badge bg-secondary">Jinja2 + HTMX</span>
+<span class="badge bg-secondary">SQLAlchemy</span>
+<span class="badge bg-secondary">Alembic</span>
+<span class="badge bg-secondary">ffmpeg</span>
+<span class="badge bg-secondary">OpenRouter</span>
+<span class="badge bg-secondary">Replicate</span>
+<span class="badge bg-secondary">Groq</span>
+{% endblock %}
+
+{% block proof_items %}
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">~$2-4</span>
+    <span class="case-study-proof__label">per finished 60s cut (POC list-price estimate)</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">~35-40 min</span>
+    <span class="case-study-proof__label">brief to edit in POC2 wall-clock logs</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">4</span>
+    <span class="case-study-proof__label">worked song-ad builds across two POCs</span>
+</div>
+<div class="case-study-proof__item">
+    <span class="case-study-proof__value">694</span>
+    <span class="case-study-proof__label">tests passing (2 skipped)</span>
+</div>
+{% endblock %}
+
+{% block body_content %}
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">01 / The problem</span>
+    <h2>A render queue is not a production system</h2>
+    <p class="case-study-lead">
+        Short-form ad production breaks in predictable places: timing chosen before the audio exists,
+        inconsistent cast between shots, garbled on-screen text, all-or-nothing rerenders and spend
+        that disappears into batch jobs.
+    </p>
+    <p>
+        Mallow was built around a different order. The audio track is the source of truth; timing,
+        cast, shots, captions and edits are fitted to it. Each stage is explicit, gated and costed so
+        changing one shot does not mean rebuilding the whole cut.
+    </p>
+    <blockquote class="case-study-quote">
+        <p>Never cut inside the song. Fix the song instead.</p>
+        <cite>Mallow README</cite>
+    </blockquote>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">02 / The loop</span>
+    <h2>Produce, gate, cache, regenerate</h2>
+    <p>
+        The product statement is a closed loop: produce, ship, measure, refine, produce. The production
+        engine is implemented; local delivery exports and sharing-track variants are partly implemented;
+        platform publishing and performance feedback are deliberately parked.
+    </p>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Produce - shipped</h3>
+            <p>Script and brief intake, track binding or generation, blessed shot plan, timing map, cast snapshots, start frames, clips, captions, assembly and delivery exports.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Ship - local exports</h3>
+            <p>ffmpeg exports for YouTube 16:9, TikTok and Shorts 9:16, square 1:1 and 4:5, scaled and padded without cropping captions. Platform publishing is roadmap.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Measure - roadmap</h3>
+            <p>No ad-performance ingestion, attribution or ROAS model is shipped. The only usage view is a read-only spend and storage preview per team.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Refine - partial</h3>
+            <p>Campaign variants share the parent audio, blessed plan and timing, then override style, aspect or cast. Per-shot regeneration reuses cached upstream work.</p>
+        </div>
+    </div>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">03 / Inside the build</span>
+    <h2>Production controls under the generator</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Audio-first timing</h3>
+            <p>Generated songs, narration or uploaded tracks are probed and validated. Timing windows stay contiguous to the measured duration, and captions re-anchor to Whisper word timestamps.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Gates and cache keys</h3>
+            <p>Plans are blessed before generation, text is drawn in the edit, and every stage cache key hashes inputs, parameters, provider, model and provider version. Regeneration reruns only the named stage and descendants.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Queue and cost telemetry</h3>
+            <p>PostgreSQL work items use SKIP LOCKED claiming, idempotent enqueue, leases, backoff and per-lane concurrency caps. Every provider result records cost and usage metadata.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Providers and storage</h3>
+            <p>A lazy provider registry swaps model adapters per stage through config or entry points. Assets are content-addressed immutable blobs with provenance in PostgreSQL.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Consistent cast</h3>
+            <p>Team-level character profiles are versioned and frozen into campaign snapshots. Fixed style, character and camera prompt blocks repeat verbatim instead of relying on vague style references.</p>
+        </div>
+        <div class="case-study-panel">
+            <h3>Tenancy and provenance</h3>
+            <p>Team, workspace and project tenancy uses one membership guard. Team ids are stamped on assets, builds, runs, work items and cost records; tokens are hashed at rest.</p>
+        </div>
+    </div>
+</section>
+
+<section class="case-study-section">
+    <span class="case-study-section__eyebrow">04 / Status and boundaries</span>
+    <h2>What is real now, what comes next</h2>
+    <div class="case-study-grid">
+        <div class="case-study-panel">
+            <h3>Shipped today</h3>
+            <ul class="case-study-list">
+                <li>Four worked song-ad builds (five finished cuts including a superseded POC1 cut), none published</li>
+                <li>Nine registered pipeline stages with per-shot fan-out and selective regeneration</li>
+                <li>Local delivery exports and campaign variants with shared audio and timing</li>
+                <li>Read-only billing preview, multi-tenant workspace UI, CLI, JSON API and helper bot</li>
+            </ul>
+        </div>
+        <div class="case-study-panel">
+            <h3>Roadmap and not shipped</h3>
+            <ul class="case-study-list">
+                <li>Platform publishing transports, OAuth credentials, scheduling and rollback</li>
+                <li>Performance ingestion, attribution, dashboards and automated winner variants</li>
+                <li>QC stage, asset garbage collection, credits and usage-based billing, BYOK credentials</li>
+                <li>Budget cap enforcement is documented intent, not a shipped control</li>
+            </ul>
+        </div>
+    </div>
+    <p>
+        Cost and time figures come from operator-assisted proof-of-concept logs and dated list prices,
+        not invoices or service-level guarantees. Video generation is roughly 70-75% of build cost.
+        Mallow has not published ads or measured campaign performance, and the closed loop should be
+        read as product direction plus a working production engine.
+    </p>
+</section>
+{% endblock %}
+
+{% block cta_title %}Building an AI video system?{% endblock %}

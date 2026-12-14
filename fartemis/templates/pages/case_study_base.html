@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<article class="case-study">
+    <header class="case-study-hero">
+        <div class="container">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-6">
+                    <a class="case-study-back" href="{% url 'case_studies' %}">All case studies</a>
+                    <div class="case-study-meta">
+                        {% block category %}{% endblock %}
+                        <span class="case-study-year">{% block year %}{% endblock %}</span>
+                        <span class="case-study-status">{% block status %}{% endblock %}</span>
+                    </div>
+                    <h1 class="case-study-hero__title">{% block hero_title %}{% endblock %}</h1>
+                    <p class="case-study-hero__subtitle">{% block subtitle %}{% endblock %}</p>
+                    <p class="case-study-hero__summary">{% block summary %}{% endblock %}</p>
+                    <div class="case-study-hero__actions">{% block hero_actions %}{% endblock %}</div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="case-study-hero__media">{% block hero_media %}{% endblock %}</div>
+                    <p class="case-study-media__caption">{% block media_caption %}{% endblock %}</p>
+                </div>
+            </div>
+            <div class="case-study-stack">
+                <span class="case-study-stack__label">Stack</span>
+                {% block stack %}{% endblock %}
+            </div>
+        </div>
+    </header>
+
+    <section class="case-study-proof" aria-label="Key metrics">
+        <div class="container">
+            <div class="case-study-proof__grid">{% block proof_items %}{% endblock %}</div>
+        </div>
+    </section>
+
+    <div class="case-study-body">
+        <div class="container">
+            {% block body_content %}{% endblock %}
+
+            <div class="case-study-cta">
+                <div>
+                    <span class="case-study-cta__label">Talk to DTAC</span>
+                    <h2>{% block cta_title %}Have a similar problem to solve?{% endblock %}</h2>
+                </div>
+                <div class="case-study-cta__actions">
+                    <a href="{% url 'users:contact' %}" class="btn btn-primary">Start a project <svg class="btn-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a href="{% url 'case_studies' %}" class="btn btn-outline-secondary">All case studies</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+{% endblock %}

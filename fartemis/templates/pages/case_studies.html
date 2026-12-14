@@ -10,15 +10,162 @@
             <div class="col-lg-8">
                 <h1 class="display-5 fw-bold text-white mb-3">Case Studies</h1>
                 <p class="lead text-light opacity-75 mb-4">
-                    Real-world solutions across industries, from nation-state identity platforms to AI-powered biometrics and large-scale data infrastructure.
+                    Applied AI products alongside national-scale systems, from closed-loop video and regulated fintech to identity, healthcare and infrastructure.
                 </p>
                 <div class="d-flex flex-wrap justify-content-center gap-2">
                     <button class="btn btn-outline-light btn-sm filter-btn active" data-filter="all">All Projects</button>
+                    <button class="btn btn-outline-light btn-sm filter-btn" data-filter="ai">Applied AI</button>
                     <button class="btn btn-outline-light btn-sm filter-btn" data-filter="government">Government & Identity</button>
                     <button class="btn btn-outline-light btn-sm filter-btn" data-filter="healthcare">Healthcare & Compliance</button>
                     <button class="btn btn-outline-light btn-sm filter-btn" data-filter="fintech">Financial Services</button>
                     <button class="btn btn-outline-light btn-sm filter-btn" data-filter="ecommerce">E-commerce & Data</button>
                     <button class="btn btn-outline-light btn-sm filter-btn" data-filter="infrastructure">Infrastructure & IoT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Applied AI Section -->
+<section class="py-5 py-md-7 bg-black" id="ai">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary mb-2">Applied AI &amp; Video</span>
+            <h2 class="display-6 fw-bold">AI Products Built for Production</h2>
+            <p class="lead text-muted mx-auto" style="max-width: 760px;">
+                Closed-loop video systems, regulated fintech platforms and gate-controlled legal AI,
+                built with the same production discipline as our national-scale work.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Mallow -->
+            <div class="col-md-6 col-lg-4 case-study-card" data-category="ai">
+                <div class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
+                    <div class="card-img-top position-relative" style="padding-top: 56.25%; background: #0b1219;">
+                        <video class="position-absolute top-0 start-0 w-100 h-100 project-card-media"
+                               poster="{% static 'images/mallow-sample.jpg' %}"
+                               autoplay muted loop playsinline preload="metadata"
+                               aria-label="Sample AI video cut built with Mallow">
+                            <source src="{% static 'video/mallow-sample.mp4' %}" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-info">AI Video Systems</span>
+                            <small class="text-muted">2026</small>
+                        </div>
+                        <h3 class="fs-4 fw-semibold mb-2">Mallow</h3>
+                        <p class="text-muted mb-3">
+                            Closed-loop AI video system for performance marketing: an audio-first generative
+                            studio that turns a brief into platform-ready cuts with consistent cast, timed
+                            shots and editorial control.
+                        </p>
+                        <div class="mb-3">
+                            <h6 class="fs-6 fw-semibold mb-2">Key Achievements:</h6>
+                            <ul class="small text-muted ps-3 mb-0">
+                                <li>Audio-first pipeline from brief to platform-ready cut</li>
+                                <li>$2-4 per cut and ~40 min brief-to-edit economics</li>
+                                <li>Human-gated stages, content-addressed cache and cost telemetry</li>
+                                <li>Four worked builds with cost and time logs</li>
+                            </ul>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span class="badge bg-secondary">FastAPI</span>
+                            <span class="badge bg-secondary">PostgreSQL</span>
+                            <span class="badge bg-secondary">Wan 2.2 i2v</span>
+                            <span class="badge bg-secondary">ffmpeg</span>
+                            <span class="badge bg-secondary">Groq Whisper</span>
+                        </div>
+                        <a href="{% url 'case_study_mallow' %}" class="btn btn-primary mt-3">View Case Study</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KidEconomy -->
+            <div class="col-md-6 col-lg-4 case-study-card" data-category="ai">
+                <div class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
+                    <div class="card-img-top position-relative" style="padding-top: 56.25%; background: #0b1219;">
+                        <video class="position-absolute top-0 start-0 w-100 h-100 project-card-media"
+                               poster="{% static 'images/kidecon-map.jpg' %}"
+                               autoplay muted loop playsinline preload="metadata"
+                               aria-label="KidEconomy kingdom map animation">
+                            <source src="{% static 'video/kidecon-map.mp4' %}" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-success">Fintech</span>
+                            <small class="text-muted">2026</small>
+                        </div>
+                        <h3 class="fs-4 fw-semibold mb-2">KidEconomy</h3>
+                        <p class="text-muted mb-3">
+                            Parent-guided digital economy for kids: chores, escrow and marketplace flows
+                            wrapped in guardian consent, audit trails and a local agent harness.
+                        </p>
+                        <div class="mb-3">
+                            <h6 class="fs-6 fw-semibold mb-2">Key Achievements:</h6>
+                            <ul class="small text-muted ps-3 mb-0">
+                                <li>Guardian consent, audit trails and policy controls built in</li>
+                                <li>Escrow and settlement rules for chores and marketplace deals</li>
+                                <li>Local Hermes agent harness and MCP gateway</li>
+                                <li>Image generation with moderation and privacy handling</li>
+                            </ul>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span class="badge bg-secondary">Django</span>
+                            <span class="badge bg-secondary">DRF</span>
+                            <span class="badge bg-secondary">PostgreSQL</span>
+                            <span class="badge bg-secondary">Hermes</span>
+                            <span class="badge bg-secondary">MCP</span>
+                            <span class="badge bg-secondary">Flux</span>
+                        </div>
+                        <a href="{% url 'case_study_kideconomy' %}" class="btn btn-primary mt-3">View Case Study</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lexor -->
+            <div class="col-md-6 col-lg-4 case-study-card" data-category="ai">
+                <div class="card border-light bg-dark shadow-sm h-100 overflow-hidden">
+                    <div class="card-img-top position-relative" style="padding-top: 56.25%; background: #0b1219;">
+                        <video class="position-absolute top-0 start-0 w-100 h-100 project-card-media"
+                               poster="{% static 'images/lexor-film.jpg' %}"
+                               autoplay muted loop playsinline preload="metadata"
+                               aria-label="Lexor gate-controlled legal AI animation">
+                            <source src="{% static 'video/lexor-film.mp4' %}" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-primary">Legal AI</span>
+                            <small class="text-muted">2026</small>
+                        </div>
+                        <h3 class="fs-4 fw-semibold mb-2">Lexor</h3>
+                        <p class="text-muted mb-3">
+                            Docs-as-code legal engineering IDE where Git is the database and audit trail.
+                            Drafting, verification and ratification run through explicit human gates.
+                        </p>
+                        <div class="mb-3">
+                            <h6 class="fs-6 fw-semibold mb-2">Key Achievements:</h6>
+                            <ul class="small text-muted ps-3 mb-0">
+                                <li>Five-gate workflow from plan to counsel ratification</li>
+                                <li>81 document definitions across 6 blueprints</li>
+                                <li>22 role-gated MCP tools and CLI</li>
+                                <li>Self-hosted SaulLM-54B with source-grounded retrieval</li>
+                                <li>835 tests and SHA-256 counsel export</li>
+                            </ul>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span class="badge bg-secondary">Next.js</span>
+                            <span class="badge bg-secondary">FastAPI</span>
+                            <span class="badge bg-secondary">LangGraph</span>
+                            <span class="badge bg-secondary">ChromaDB</span>
+                            <span class="badge bg-secondary">Modal</span>
+                            <span class="badge bg-secondary">MCP</span>
+                        </div>
+                        <a href="{% url 'case_study_lexor' %}" class="btn btn-primary mt-3">View Case Study</a>
+                    </div>
                 </div>
             </div>
         </div>
