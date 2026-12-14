@@ -1,0 +1,88 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "mcp": {
+    "tavily": {
+      "type": "local",
+      "command": [
+        "/home/solvire/Documents/projects/dtac_fartemis/fartemis/.venv/bin/python",
+        "/home/solvire/Documents/projects/dtac_fartemis/fartemis/tools/tavily/server.py"
+      ],
+      "enabled": true,
+      "timeout": 60000
+    },
+    "reddit": {
+      "type": "local",
+      "command": [
+        "/home/solvire/Documents/projects/dtac_fartemis/fartemis/.venv/bin/python",
+        "/home/solvire/Documents/projects/dtac_fartemis/fartemis/tools/reddit/server.py"
+      ],
+      "enabled": true,
+      "timeout": 60000
+    }
+  },
+  "permission": {
+    "tavily_search": "allow",
+    "tavily_extract": "allow",
+    "reddit_search_posts": "allow",
+    "reddit_search_comments": "allow",
+    "reddit_get_post": "allow",
+    "reddit_get_thread": "allow",
+    "read": {
+      "**/.env": "deny",
+      "**/.env.*": "deny",
+      "**/.env.example": "deny",
+      "**/.env.sample": "deny",
+      "*": "allow"
+    },
+    "edit": {
+      "**/.env": "deny",
+      "**/.env.*": "deny",
+      "**/.env.example": "deny",
+      "**/.env.sample": "deny",
+      "*": "allow"
+    },
+    "bash": {
+      "rm *": "deny",
+      "rm -rf*": "deny",
+      "rm -r *": "deny",
+      "unlink *": "deny",
+      "shred *": "deny",
+      "dd *": "deny",
+      "wipefs *": "deny",
+      "mkfs*": "deny",
+      "mkswap*": "deny",
+      "fdisk *": "deny",
+      "parted *": "deny",
+      "sgdisk *": "deny",
+      "gdisk *": "deny",
+      "pvcreate*": "deny",
+      "lvremove*": "deny",
+      "vgremove*": "deny",
+      "git *": "ask",
+      "sudo *": "ask",
+      "systemctl *": "ask",
+      "systemd-*": "ask",
+      "docker *": "ask",
+      "docker-compose *": "ask",
+      "apt*": "ask",
+      "apt-get*": "ask",
+      "snap *": "ask",
+      "*manage.py migrate*": "deny",
+      "*migrate*": "deny",
+      "*dbshell*": "deny",
+      "*sqlflush*": "deny",
+      "*flush*": "ask",
+      "*runserver*": "ask",
+      "*pytest*": "ask",
+      "*DROP *": "deny",
+      "*TRUNCATE*": "deny",
+      "*ALTER *": "deny",
+      "*DELETE FROM *": "deny",
+      "psql *-c *": "ask",
+      "*linkedin_jobs*": "ask",
+      "*find_linkedin_profiles*": "ask",
+      "*lookup_linkedin_profile*": "ask",
+      "*": "allow"
+    }
+  }
+}

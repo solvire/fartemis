@@ -293,3 +293,14 @@ data/plots*
 
 # jupyter
 .ipynb_checkpoints*
+
+### Kilo / agent tooling (local state, not source)
+tmp/
+.kilo/kilo.json
+.kilo/kilo.jsonc
+.kilo/agent-manager.json
+.kilo/worktrees/
+.kilo/node_modules/
+.kilo/package.json
+.kilo/package-lock.json
+.kilo/runs/
