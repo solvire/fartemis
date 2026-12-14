@@ -1,12 +1,60 @@
-.editorconfig
-.gitattributes
-.github
-.gitignore
-.gitlab-ci.yml
-.idea
-.pre-commit-config.yaml
-.readthedocs.yml
-.travis.yml
-venv
-.git
+# Keep the build context (and image) small: only app code, requirements,
+# locale and compose/production scripts are needed at runtime.
+
+# Python environments and caches (huge; never needed in the image)
+env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets (never bake into an image)
+.env
+.env.*
 .envs/
+
+# VCS and CI
+.git
+.gitignore
+.gitattributes
+.github/
+.gitlab-ci.yml
+.pre-commit-config.yaml
+.travis.yml
+.readthedocs.yml
+
+# Editors and agent tooling
+.editorconfig
+.idea/
+.vscode/
+.kilo/
+AGENTS.md
+HANDOFF.md
+kilo.json
+tools/
+deploy/
+docs/
+
+# Local dev / ops files not needed at runtime
+docker-compose*.yml
+Makefile
+justfile
+
+# Runtime artifacts and data (regenerated in the container)
+staticfiles/
+data/
+media/
+fartemis/media/
+tmp/
+*.sql
+*.sql.gz
+*.log
+dump.rdb
+
+# Node
+node_modules/
+package.json
+package-lock.json

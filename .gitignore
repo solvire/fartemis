@@ -280,11 +280,15 @@ fartemis/media/
 .pytest_cache/
 .ipython/
 .env
-.env.live
-.envs/*
-!.envs/.local/
+.env.*
+!.env.example
+.envs/
 
 data/jobs*
+
+# Local database dumps
+*.sql
+*.sql.gz
 
 # finagg
 findata*
