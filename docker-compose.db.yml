@@ -1,0 +1,38 @@
+# Local development database: a standalone Postgres container.
+#
+# Fartemis runs Django from the host venv (env/) and talks to this container,
+# so the host PostgreSQL service is left untouched. The container publishes
+# 5433 (host) -> 5432 (container) to avoid clashing with a host Postgres on
+# 5432.
+#
+# Bring it up:   docker compose -f docker-compose.db.yml up -d
+# Stop:          docker compose -f docker-compose.db.yml down
+# Remove data:   docker compose -f docker-compose.db.yml down -v   (operator)
+#
+# Then set in .env (operator-owned):
+#   DATABASE_URL=postgres://fartemis:fartemis@127.0.0.1:5433/fartemis
+#
+# The POSTGRES_* defaults are for local development only; override them via the
+# environment or .env if you want a different password.
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: fartemis_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fartemis}
+      POSTGRES_USER: ${POSTGRES_USER:-fartemis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fartemis}
+    ports:
+      - "5433:5432"
+    volumes:
+      - fartemis_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fartemis} -d ${POSTGRES_DB:-fartemis}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  fartemis_pgdata: {}

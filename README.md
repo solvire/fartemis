@@ -51,9 +51,25 @@ Virtual env:
 
 ### Set up the database
 
+Local development uses a Postgres **container** so the host Postgres service is
+left alone. Django runs from the host venv (`env/`) and connects to the
+container over `127.0.0.1:5433` (host 5433 -> container 5432, avoiding a clash
+with a host Postgres on 5432).
+
+    docker compose -f docker-compose.db.yml up -d
+
+Then set the connection string in `.env` (operator-owned):
+
+    DATABASE_URL=postgres://fartemis:fartemis@127.0.0.1:5433/fartemis
+
+Stop the container with `docker compose -f docker-compose.db.yml down`. Data
+lives in the `fartemis_pgdata` volume; `down -v` deletes it (operator only).
+
+If you prefer a database on the host Postgres instead of the container, the
+equivalent SQL is:
+
     CREATE ROLE fartemis WITH LOGIN PASSWORD 'your_secure_password';
     ALTER ROLE fartemis CREATEDB;  -- Allows creating databases (if needed)
-    GRANT ALL PRIVILEGES ON DATABASE your_database TO fartemis;
     CREATE DATABASE fartemis OWNER fartemis;
 
 
@@ -162,6 +178,71 @@ Sentry is an error logging aggregator service. You can sign up for a free accoun
 The system is set up with reasonable defaults, including 404 logging and integration with the WSGI application.
 
 You must set the DSN url in production.
+
+## Backups
+
+What must be backed up, where the existing backups live, and what is safe to
+purge. Full detail and restore steps: [docs/backups.md](./docs/backups.md).
+
+Back up:
+
+- **Source code** - the git repo, remote `git@github.com:solvire/fartemis.git`,
+  plus the NAS mirror at
+  `/media/master-store/Master_Documents/projects/dtac_fartemis/fartemis/`.
+- **Secrets** - the repo-root `.env` (operator-owned; gitignored). Never commit
+  it. A live copy also lives on the current host `44.242.82.136`.
+- **Database** - Postgres role/db `fartemis`, dumped as
+  `fartemis-<YYYYMMDD-HHMM>.sql.gz`.
+- **Media** - `fartemis/media/` (uploads; gitignored).
+- **Runtime data** - `data/jobs*` (gitignored) if populated.
+
+Do not back up (regenerable): `env/`, `.venv/`, `staticfiles/`, redis.
+
+Current known backups:
+
+- Local: `/home/solvire/Documents/projects/dtac_fartemis/fartemis-20260923-2214.sql.gz`
+  (2026-09-23, schema only, no rows).
+- NAS: `/media/master-store/Master_Documents/projects/dtac_fartemis/`
+  - `fartemis-20260923-2214.sql.gz` (identical to the local copy).
+  - `backups/dtac.io-backup-20261123.tar.gz` (2026-11-23, 85 MB, full source
+    tree including `.env`; from the retired prod host `44.236.249.144`).
+
+Retention: the retirement archive and its `backups/README.md` say it should be
+deleted once the app is verified on the new host and it holds live secrets, so
+extract `.env` first, then it becomes a purge candidate. Agents never delete
+files; the operator removes them. See `docs/backups.md` for the full list.
+
+## Secrets and .env
+
+`.env` is operator-owned and never committed. Ignore status (verified
+2026-12-14):
+
+- This repo: `.gitignore` excludes `.env` and `.env.live`; nothing secret is
+  tracked. Caveat: `.envs/*` is ignored but `!.envs/.local/` re-includes that
+  directory, so files inside `.envs/.local/` (for example `.django`,
+  `.postgres`) are not ignored. `.envs/` is currently absent.
+- Homelab manifests repo (`git@github.com:solvire/homelab-manifests.git`):
+  `.gitignore` excludes `apps/*/secret.yaml`; those files are untracked and
+  have never been committed. Caveat: the pattern is narrow (one directory
+  deep, one filename), so `secret.yml`, `secrets.yaml`, or deeper paths are
+  not covered.
+
+Agents must never create or edit `.env` (see `AGENTS.md`). To rebuild it from
+the live deployment, the operator reads the k8s Secret and writes `.env`. The
+cluster lives on node00 (LAN `192.168.0.100`); `k3s` is only there
+(`/usr/local/bin/k3s`), so run it on node00:
+
+    ssh node00 'sudo /usr/local/bin/k3s kubectl -n default get secret fartemis-secrets -o yaml'
+
+Map the secret keys to the settings names in `config/settings/base.py`, and
+point the database at the local container (not the in-cluster host):
+
+    DJANGO_SETTINGS_MODULE=config.settings.local
+    DATABASE_URL=postgres://fartemis:<db_password>@127.0.0.1:5433/fartemis
+    USE_DOCKER=no
+
+The live `database_url` uses host `fartemis-db:5432`; change it to
+`127.0.0.1:5433` for local development.
 
 ## Deployment
 
