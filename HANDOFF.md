@@ -34,8 +34,9 @@ is the rolled-up current state.
 - The Kilo tooling from the `sandbox` project was ported in: `kilo.json`,
   `tools/` (tavily + reddit MCP servers), `AGENTS.md`, `.vscode/settings.json`,
   `fartemis.code-workspace`, and a local `.venv` to run the MCP servers.
-- **Not done yet** (operator steps): build the Django app environment, provide
-  `.env`, restore/point at a database. See section 7.
+- **Done since**: app env `env/` built (Django 6.0.11), `.env` provided by the
+  operator, local DB is the **host Postgres cluster** (db `fartemis`, prod data
+  loaded), and the app is **live at dtac.io** via ArgoCD GitOps. See section 7.
 
 ---
 
@@ -126,11 +127,11 @@ The Django app is NOT yet runnable here; its environment does not exist.
 - Settings: `config/settings/` (`base.py`, `local.py`, `production.py`,
   `test.py`). `manage.py` loads `.env` via django-environ and appends
   `fartemis/` to `sys.path`.
-- Database: Postgres, run as a **container** for local dev
-  (`docker-compose.db.yml`, host port 5433, volume `fartemis_pgdata`). The host
-  Postgres service is left untouched. The dump
-  `dtac_fartemis/fartemis-20260923-2214.sql.gz` (schema only) is available but
-  NOT restored.
+- Database: the **host Postgres cluster** (the same instance that serves
+  `insignia` / `kidecon`), db `fartemis`, owner `fartemis`. Production data was
+  pulled into it (see `docs/checkpoints/`). `.env` `DATABASE_URL` points at
+  `127.0.0.1:5432`. The dump `dtac_fartemis/fartemis-20260923-2214.sql.gz` is a
+  stale schema-only copy and is not used.
 - Config the app expects in `.env` (from `config/settings/base.py`): see
   section 4.
 
@@ -185,6 +186,12 @@ not be opened or copied (AGENTS.md).
    (outside-firewall key rule, AGENTS.md).
 7. **NAS is read-only for us.** The sync was a copy FROM the NAS; nothing on
    the NAS was modified, moved, or deleted. `.env.live` was excluded.
+8. **`.env` must never bake into the image.** `config/wsgi.py` does
+   `env.read_env(..., overwrite=True)`, so a `.env` in the build context
+   clobbers `DJANGO_SETTINGS_MODULE` and every secret with local values. This
+   broke the `0.1.2` deploy (loaded local settings -> `debug_toolbar` missing ->
+   crash-loop). `.dockerignore` excludes `.env*` and `env/`; do not remove those
+   lines. See `deploy/README.md`.
 
 ---
 
@@ -205,22 +212,15 @@ NAS-only extras `backups/` (an 85 MB tarball), `design/`, `extra_source.zip`,
 
 ## 7. Remaining setup checklist
 
-1. [ ] **Provide `.env`** (operator-only) with at least
-       `DJANGO_SETTINGS_MODULE=config.settings.local`, `TAVILY_API_KEY`, and
-       whichever integration keys you need. Agents must not create it.
-2. [x] **Build the app env** `env/` on Python 3.12 and
-       `pip install -r requirements/local.txt`. Done: Django 6.0.11,
-       psycopg[c] 3.2.13 (host `libpq-dev` installed for the C build).
-3. [ ] **Database**: start the Postgres container
-       (`docker compose -f docker-compose.db.yml up -d`) and set `DATABASE_URL`
-       in `.env` (operator). Restore `fartemis-20260923-2214.sql.gz` if wanted
-       (schema only; operator decision; agents do not run migrate/restore
-       against a real DB).
-4. [ ] **Switch the VS Code interpreter** to `env/bin/python` once it exists.
+1. [x] **`.env`** provided by the operator (local dev, `config.settings.local`).
+2. [x] **App env** `env/` built: Django 6.0.11, psycopg[c] 3.2.13.
+3. [x] **Database**: host Postgres cluster, db `fartemis`, prod data loaded.
+4. [x] **VS Code interpreter** set to `env/bin/python`.
 5. [ ] **Smoke-test the crawlers** with `MOCK_DATA=true`, then a low-volume
        real run (operator-approved).
 6. [ ] Confirm `tavily_search` / `reddit_*` MCP tools load in Kilo for this
        repo.
+7. [x] **Deploy**: live at `dtac.io` via ArgoCD GitOps (`deploy/README.md`).
 
 Each item is its own step; do not start one without operator approval.
 
