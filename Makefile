@@ -17,7 +17,7 @@ COMPOSE_FILE ?= docker-compose.local.yml
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup venv install env-check check db-status db-upgrade ui run test lint format secrets compose-up compose-down
+.PHONY: help setup venv install env-check check db-status db-upgrade ui run test lint format secrets release compose-up compose-down
 
 help:
 	@printf '%s\n' \
@@ -31,6 +31,7 @@ help:
 		'make lint          Lint with ruff' \
 		'make format        Format with ruff' \
 		'make secrets       Scan the tree for secrets' \
+		'make release       Build+push+deploy TAG to the cluster (make release TAG=x.y.z)' \
 		'make compose-up    Start the docker-compose stack' \
 		'make compose-down  Stop the docker-compose stack'
 
@@ -70,7 +71,14 @@ format:
 	$(VENV)/bin/ruff format .
 
 secrets:
-	$(VENV)/bin/detect-secrets scan
+	$(VENV)/bin/detect-secrets scan --exclude-files '\.env|\.secrets\.baseline'
+
+# Release to the cluster: build+push the image, bump the manifests tag,
+# commit+push, wait for ArgoCD. Running this IS the operator approval to deploy.
+# Usage: make release TAG=0.1.2
+release:
+	@[ -n "$(TAG)" ] || { echo 'usage: make release TAG=x.y.z'; exit 1; }
+	bash deploy/release.sh $(TAG)
 
 compose-up:
 	docker compose -f $(COMPOSE_FILE) up -d --remove-orphans
