@@ -61,6 +61,10 @@ prev="$(grep -hoE "${REGISTRY}:[0-9]+\.[0-9]+\.[0-9]+" "${FILES[@]}" | head -1)"
 [ -n "$prev" ] || die "no current tag found in ${FILES[*]}"
 [ "$prev" != "${REGISTRY}:${TAG}" ] || die "tag ${TAG} already pinned; nothing to do"
 
+echo "==> sync required secret keys from .env"
+"${REPO_ROOT}/env/bin/python" "${REPO_ROOT}/scripts/sync_secrets.py" \
+  || die "secret sync incomplete (missing values in .env); fix and re-run"
+
 echo "==> build ${REGISTRY}:${TAG} from HEAD ${head_rev}"
 git -C "$REPO_ROOT" archive --format=tar HEAD | docker build -t "${REGISTRY}:${TAG}" -f "${DOCKERFILE}" -
 

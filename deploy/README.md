@@ -17,14 +17,17 @@ The generic homelab build-and-release protocol lives in the mallow repo at
 
 `make release TAG=x.y.z` runs `deploy/release.sh`:
 
-1. Builds `ghcr.io/solvire/fartemis:x.y.z` from **HEAD (committed master)** — the
+1. Syncs the deployment's required secret keys from `.env` into the k8s Secret
+   (`scripts/sync_secrets.py`); fails the release if a required key is
+   unresolved.
+2. Builds `ghcr.io/solvire/fartemis:x.y.z` from **HEAD (committed master)** - the
    build context is a `git archive` of HEAD, so uncommitted and untracked files
    are never shipped. Commit first, then release.
-2. (optional `--smoke`) runs the image and checks `/`.
-3. Pushes the image to GHCR.
-4. Bumps the image tag in the manifests repo (`apps/fartemis/deployment.yaml`
+3. (optional `--smoke`) runs the image and checks `/`.
+4. Pushes the image to GHCR.
+5. Bumps the image tag in the manifests repo (`apps/fartemis/deployment.yaml`
    and `migrate-job.yaml`), commits and pushes `master`.
-5. Forces an ArgoCD refresh, waits for the sync to *Succeed*, and verifies the
+6. Forces an ArgoCD refresh, waits for the sync to *Succeed*, and verifies the
    deployed image matches the tag.
 
 Running it **is** the operator approval to build, push, and deploy. It never
@@ -73,6 +76,18 @@ There is no version file to bump; the image tag is the version.
   manifests first, then reset.
 - **Keep the image small.** `.dockerignore` holds the build context at ~23 MB
   (excludes `env/`, `.venv/`, `.git/`, `staticfiles/`, `docs/`, `tools/`).
+
+## Secrets
+
+`apps/fartemis/deployment.yaml` is the source of truth for which secret keys the
+app needs (its `secretKeyRef` entries). `scripts/sync_secrets.py` (also
+`make secrets-sync` / `make secrets-check`) reads those, checks the
+`fartemis-secrets` Secret, and merges any **missing** key from the local `.env`
+(by env name). It never prints values and never overwrites existing keys unless
+`--force`. Values live only in `.env` (operator-owned) and the cluster Secret;
+nothing secret is committed. The release runs the sync as its first step.
+
+This is a stopgap until the sops flow lands (see the manifests README).
 
 ## Hard rules
 

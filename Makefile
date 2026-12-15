@@ -19,7 +19,7 @@ PYTEST_WORKERS ?= auto
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup venv install env-check check db-status db-upgrade ui run test test-browser lint format secrets release compose-up compose-down
+.PHONY: help setup venv install env-check check db-status db-upgrade ui run test test-browser lint format secrets secrets-sync secrets-check release compose-up compose-down
 
 help:
 	@printf '%s\n' \
@@ -34,6 +34,8 @@ help:
 		'make lint          Lint with ruff' \
 		'make format        Format with ruff' \
 		'make secrets       Scan the tree for secrets' \
+		'make secrets-sync  Sync required k8s secret keys from .env' \
+		'make secrets-check Report required k8s secret keys (no writes)' \
 		'make release       Build+push+deploy TAG to the cluster (make release TAG=x.y.z)' \
 		'make compose-up    Start the docker-compose stack' \
 		'make compose-down  Stop the docker-compose stack'
@@ -78,6 +80,14 @@ format:
 
 secrets:
 	$(VENV)/bin/detect-secrets scan --exclude-files '\.env|\.secrets\.baseline'
+
+# Sync the k8s Secret with the keys the deployment needs, sourced from .env.
+# Values never printed; existing keys are not overwritten.
+secrets-sync:
+	$(PY) scripts/sync_secrets.py
+
+secrets-check:
+	$(PY) scripts/sync_secrets.py --check
 
 # Release to the cluster: build+push the image, bump the manifests tag,
 # commit+push, wait for ArgoCD. Running this IS the operator approval to deploy.
