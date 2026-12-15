@@ -2,9 +2,18 @@
 With these settings, tests run faster.
 """
 
+import os
+
 from .base import *  # noqa: F403
+from .base import DATABASES
 from .base import TEMPLATES
 from .base import env
+
+# Parallel test runs (fan-out agents, CI shards) can point at an isolated
+# test database by name; pytest-django otherwise uses test_<NAME>.
+_test_db_name = os.environ.get("DJANGO_TEST_DB_NAME")
+if _test_db_name:
+    DATABASES["default"]["TEST"] = {"NAME": _test_db_name}
 
 # GENERAL
 # ------------------------------------------------------------------------------
