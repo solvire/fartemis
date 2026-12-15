@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% block account_title %}{% trans "Account" %}{% endblock account_title %} | DTAC{% endblock title %}
+
+{% block main %}
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-12 col-lg-3">
+        <h1 class="h4 text-white mb-1">{% trans "Account" %}</h1>
+        <p class="text-secondary small text-break mb-4">{{ user.email }}</p>
+        {% include "users/account_nav.html" %}
+      </div>
+      <div class="col-12 col-lg-9">
+        {% block account_content %}{% endblock account_content %}
+      </div>
+    </div>
+  </div>
+  <style>
+    .account-nav .nav-link {
+      color: var(--bs-secondary-color);
+      border-radius: .5rem;
+      padding: .5rem .75rem;
+    }
+    .account-nav .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .05); }
+    .account-nav .nav-link.active { color: #fff; background: rgba(255, 255, 255, .1); }
+  </style>
+{% endblock main %}

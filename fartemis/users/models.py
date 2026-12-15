@@ -1,21 +1,23 @@
 
-from typing import ClassVar
 import uuid
-from django.contrib.auth.models import AbstractUser
-from django.db.models import CharField, UUIDField, EmailField, JSONField
-from django.db import models
-from django.conf import settings
+from typing import ClassVar
 
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+from django.db.models import CharField
+from django.db.models import EmailField
+from django.db.models import JSONField
+from django.db.models import UUIDField
 from django.urls import reverse
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
-from fartemis.companies.models import CompanyProfile, UserCompanyAssociation
-
+from fartemis.companies.models import CompanyProfile
+from fartemis.companies.models import UserCompanyAssociation
 from fartemis.inherits.models import BaseIntModel
 
 from .managers import UserManager
-
 
 
 class User(AbstractUser):
@@ -44,7 +46,14 @@ class User(AbstractUser):
         null=True, blank=True, verbose_name=_("Alternate Names")
     )
     email = EmailField(_("email address"), unique=True)
-    username = None  # type: ignore[assignment]
+    username = CharField(
+        max_length=64,
+        unique=True,
+        null=True,
+        blank=True,
+        verbose_name=_("Username"),
+        help_text=_("Display name and the local part of your dtac.io address."),
+    )
 
     # social media handles
     twitter_handle = CharField(
@@ -82,6 +91,10 @@ class User(AbstractUser):
 
     objects: ClassVar[UserManager] = UserManager()
 
+    @property
+    def name(self) -> str:
+        return self.get_full_name()
+
     def get_absolute_url(self) -> str:
         """Get URL for user's detail view.
 
@@ -90,6 +103,35 @@ class User(AbstractUser):
 
         """
         return reverse("users:detail", kwargs={"pk": self.id})
+
+
+
+class MemberMailbox(BaseIntModel):
+    """A provisioned @dtac.io mailbox owned by a member."""
+
+    STATUS_CHOICES = [
+        ("active", _("Active")),
+        ("disabled", _("Disabled")),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="mailboxes",
+    )
+    address = models.EmailField(unique=True)
+    local_part = models.CharField(max_length=64, unique=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="active")
+    stalwart_id = models.CharField(max_length=64, blank=True)
+    password_encrypted = models.TextField(blank=True)
+    provisioned_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("Member mailbox")
+        verbose_name_plural = _("Member mailboxes")
+
+    def __str__(self):
+        return self.address
 
 
 

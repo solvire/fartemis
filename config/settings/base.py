@@ -144,7 +144,7 @@ MIGRATION_MODULES = {"sites": "fartemis.contrib.sites.migrations"}
 # https://docs.djangoproject.com/en/dev/ref/settings/#authentication-backends
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
-    "allauth.account.auth_backends.AuthenticationBackend",
+    "fartemis.users.auth_backends.PrimaryEmailAuthenticationBackend",
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#auth-user-model
 AUTH_USER_MODEL = "users.User"
@@ -275,10 +275,26 @@ EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 EMAIL_USE_TLS = env('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_USE_SSL = env('EMAIL_USE_SSL', default=False, cast=bool)
 EMAIL_DEFAULT_FROM = env('EMAIL_DEFAULT_FROM', default='info@dtac.io')
+DEFAULT_FROM_EMAIL = EMAIL_DEFAULT_FROM
+SERVER_EMAIL = EMAIL_DEFAULT_FROM
 
 
 # https://docs.djangoproject.com/en/dev/ref/settings/#email-timeout
 EMAIL_TIMEOUT = 5
+
+# Stalwart mail provisioning (member @dtac.io mailboxes)
+# ------------------------------------------------------------------------------
+STALWART_API_URL = env("STALWART_API_URL", default="https://mail.kidecon.me")
+STALWART_API_KEY = env("STALWART_API_KEY", default="")
+STALWART_DOMAIN = env("STALWART_DOMAIN", default="dtac.io")
+STALWART_PRINCIPAL_NAME_FORMAT = env(
+    "STALWART_PRINCIPAL_NAME_FORMAT", default="{local}@{domain}"
+)
+MAILBOX_ENCRYPTION_KEY = env("MAILBOX_ENCRYPTION_KEY", default="")
+MAIL_IMAP_HOST = env("MAIL_IMAP_HOST", default="mail.dtac.io")
+MAIL_IMAP_PORT = env.int("MAIL_IMAP_PORT", default=993)
+MAIL_SMTP_HOST = env("MAIL_SMTP_HOST", default="mail.dtac.io")
+MAIL_SMTP_PORT = env.int("MAIL_SMTP_PORT", default=465)
 
 # ADMIN
 # ------------------------------------------------------------------------------

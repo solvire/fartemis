@@ -1,0 +1,60 @@
+{% extends "users/account_base.html" %}
+{% load i18n %}
+
+{% block account_title %}{% trans "Email addresses" %}{% endblock account_title %}
+
+{% block account_content %}
+  <div class="card bg-dark border-secondary shadow">
+    <div class="card-body p-4 p-md-5">
+      <h2 class="h5 text-white mb-4">{% trans "Email addresses" %}</h2>
+      <p class="text-secondary small mb-4">
+        {% trans "Only your primary address can sign in. Additional addresses are for contact and notifications." %}
+      </p>
+      <ul class="list-unstyled mb-4">
+        {% for email in email_addresses %}
+          <li class="py-2 border-bottom border-secondary">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <span class="text-white text-break">{{ email.email }}</span>
+              {% if email.primary %}
+                <span class="badge bg-primary">{% trans "Primary" %}</span>
+              {% elif email.verified %}
+                <span class="badge bg-success">{% trans "Verified" %}</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">{% trans "Unverified" %}</span>
+              {% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              {% if not email.verified %}
+                <form method="post" action="{% url 'users:email_resend' email.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-light" type="submit">{% trans "Resend" %}</button>
+                </form>
+              {% endif %}
+              {% if email.verified and not email.primary %}
+                <form method="post" action="{% url 'users:email_primary' email.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-light" type="submit">{% trans "Make primary" %}</button>
+                </form>
+              {% endif %}
+              {% if not email.primary %}
+                <form method="post" action="{% url 'users:email_remove' email.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger" type="submit">{% trans "Remove" %}</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% empty %}
+          <li class="py-2 text-white text-break">
+            {{ user.email }} <span class="badge bg-primary">{% trans "Primary" %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{% url 'users:email_add' %}" class="d-flex gap-2">
+        {% csrf_token %}
+        <input type="email" name="email" class="form-control" placeholder="{% trans 'Add email address' %}" required>
+        <button class="btn btn-primary" type="submit">{% trans "Add" %}</button>
+      </form>
+    </div>
+  </div>
+{% endblock account_content %}

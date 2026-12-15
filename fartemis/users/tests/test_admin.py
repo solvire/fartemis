@@ -33,6 +33,10 @@ class TestUserAdmin:
                 "email": "new-admin@example.com",
                 "password1": "My_R@ndom-P@ssw0rd",
                 "password2": "My_R@ndom-P@ssw0rd",
+                "company_associations-TOTAL_FORMS": "0",
+                "company_associations-INITIAL_FORMS": "0",
+                "company_associations-MIN_NUM_FORMS": "0",
+                "company_associations-MAX_NUM_FORMS": "1000",
             },
         )
         assert response.status_code == HTTPStatus.FOUND

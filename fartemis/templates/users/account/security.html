@@ -1,0 +1,38 @@
+{% extends "users/account_base.html" %}
+{% load i18n %}
+
+{% block account_title %}{% trans "Security" %}{% endblock account_title %}
+
+{% block account_content %}
+  <div class="card bg-dark border-secondary shadow">
+    <div class="card-body p-4 p-md-5">
+      <h2 class="h5 text-white mb-4">{% trans "Security" %}</h2>
+      <div class="list-group list-group-flush">
+        <a class="list-group-item list-group-item-action bg-transparent text-white border-secondary d-flex justify-content-between align-items-center"
+           href="{% url 'account_change_password' %}">
+          <span>
+            <span class="d-block">{% trans "Password" %}</span>
+            <span class="text-secondary small">{% trans "Change your sign-in password." %}</span>
+          </span>
+          <span class="text-secondary">&rsaquo;</span>
+        </a>
+        <a class="list-group-item list-group-item-action bg-transparent text-white border-secondary d-flex justify-content-between align-items-center"
+           href="{% url 'mfa_index' %}">
+          <span>
+            <span class="d-block">{% trans "Two-factor authentication" %}</span>
+            <span class="text-secondary small">{% trans "Add an authenticator app or passkey." %}</span>
+          </span>
+          <span class="text-secondary">&rsaquo;</span>
+        </a>
+        <a class="list-group-item list-group-item-action bg-transparent text-white border-secondary d-flex justify-content-between align-items-center"
+           href="{% url 'account_logout' %}">
+          <span>
+            <span class="d-block">{% trans "Sign out" %}</span>
+            <span class="text-secondary small">{% trans "End this session on this device." %}</span>
+          </span>
+          <span class="text-secondary">&rsaquo;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock account_content %}

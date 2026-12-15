@@ -1,0 +1,57 @@
+{% extends "users/account_base.html" %}
+{% load i18n %}
+
+{% block account_title %}{% trans "dtac.io mailbox" %}{% endblock account_title %}
+
+{% block account_content %}
+  <div class="card bg-dark border-secondary shadow">
+    <div class="card-body p-4 p-md-5">
+      <h2 class="h5 text-white mb-4">{% trans "dtac.io mailbox" %}</h2>
+      {% if mailbox %}
+        <p class="text-white mb-1 text-break">{{ mailbox.address }}</p>
+        <p class="text-secondary small mb-4">
+          {% trans "IMAP" %} {{ mail_client.imap_host }}:{{ mail_client.imap_port }} (SSL)<br>
+          {% trans "SMTP" %} {{ mail_client.smtp_host }}:{{ mail_client.smtp_port }} (SSL)
+        </p>
+        <label class="form-label text-secondary small" for="mailboxPassword">{% trans "Password" %}</label>
+        <div class="input-group mb-4">
+          <input type="text" class="form-control" value="{{ mailbox_password }}" id="mailboxPassword" readonly>
+          <button class="btn btn-outline-secondary" type="button" id="copyMailboxPassword">{% trans "Copy" %}</button>
+        </div>
+        <button type="button" class="btn btn-outline-light" data-bs-toggle="collapse" data-bs-target="#mailboxQr" aria-expanded="false">
+          {% trans "Show setup QR code" %}
+        </button>
+        <div class="collapse mt-3" id="mailboxQr">
+          <p class="text-secondary small mb-2">{% trans "Scan with your phone camera to open the setup page." %}</p>
+          <img src="{% url 'users:mailbox_qr' %}" alt="{% trans 'Mailbox setup QR code' %}" class="bg-white p-2 rounded" width="220" height="220">
+        </div>
+      {% elif user.username %}
+        <p class="text-secondary small">
+          {% trans "Claim your address:" %}
+          <span class="text-white">{{ user.username }}@{{ mail_client.domain }}</span>
+        </p>
+        <form method="post" action="{% url 'users:mailbox_claim' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">{% trans "Claim mailbox" %}</button>
+        </form>
+      {% else %}
+        <p class="text-secondary small mb-0">{% trans "Set a username on your profile, then claim your dtac.io mailbox." %}</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock account_content %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      var button = document.getElementById("copyMailboxPassword");
+      if (!button) return;
+      button.addEventListener("click", function () {
+        var field = document.getElementById("mailboxPassword");
+        if (!field) return;
+        navigator.clipboard.writeText(field.value);
+        button.textContent = "{% trans 'Copied' %}";
+      });
+    })();
+  </script>
+{% endblock extra_js %}

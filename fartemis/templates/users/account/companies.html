@@ -1,0 +1,43 @@
+{% extends "users/account_base.html" %}
+{% load i18n %}
+
+{% block account_title %}{% trans "Companies" %}{% endblock account_title %}
+
+{% block account_content %}
+  <div class="card bg-dark border-secondary shadow">
+    <div class="card-body p-4 p-md-5">
+      <h2 class="h5 text-white mb-4">{% trans "Companies" %}</h2>
+      {% for assoc in company_associations %}
+        <div class="mb-3">
+          <div class="text-white">{{ assoc.company.name }}</div>
+          {% if assoc.job_title or assoc.role %}
+            <div class="text-secondary small">
+              {{ assoc.job_title|default:"" }}{% if assoc.job_title and assoc.role %} &middot; {% endif %}{{ assoc.role.name|default:"" }}
+            </div>
+          {% endif %}
+          {% if assoc.department %}
+            <div class="text-secondary small">{{ assoc.department }}</div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="text-secondary small mb-0">{% trans "No company associations yet." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if phone_numbers %}
+    <div class="card bg-dark border-secondary shadow mt-4">
+      <div class="card-body p-4 p-md-5">
+        <h2 class="h5 text-white mb-4">{% trans "Phone numbers" %}</h2>
+        <ul class="list-unstyled mb-0">
+          {% for phone in phone_numbers %}
+            <li class="py-1 text-white">
+              {{ phone.phone_number }}
+              {% if phone.is_primary %}<span class="badge bg-secondary">{% trans "Primary" %}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+{% endblock account_content %}

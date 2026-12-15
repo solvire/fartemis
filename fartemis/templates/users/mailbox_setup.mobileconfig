@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>EmailAccountDescription</key>
+      <string>DTAC Mail</string>
+      <key>EmailAccountName</key>
+      <string>DTAC Mail</string>
+      <key>EmailAccountType</key>
+      <string>EmailTypeIMAP</string>
+      <key>EmailAddress</key>
+      <string>{{ address }}</string>
+      <key>IncomingMailServerAuthentication</key>
+      <string>EmailAuthPassword</string>
+      <key>IncomingMailServerHostName</key>
+      <string>{{ imap_host }}</string>
+      <key>IncomingMailServerPortNumber</key>
+      <integer>{{ imap_port }}</integer>
+      <key>IncomingMailServerUseSSL</key>
+      <true/>
+      <key>IncomingMailServerUsername</key>
+      <string>{{ address }}</string>
+      <key>IncomingPassword</key>
+      <string>{{ password }}</string>
+      <key>OutgoingMailServerAuthentication</key>
+      <string>EmailAuthPassword</string>
+      <key>OutgoingMailServerHostName</key>
+      <string>{{ smtp_host }}</string>
+      <key>OutgoingMailServerPortNumber</key>
+      <integer>{{ smtp_port }}</integer>
+      <key>OutgoingMailServerUseSSL</key>
+      <true/>
+      <key>OutgoingMailServerUsername</key>
+      <string>{{ address }}</string>
+      <key>OutgoingPasswordSameAsIncomingPassword</key>
+      <true/>
+      <key>PayloadDescription</key>
+      <string>DTAC mail account for {{ address }}</string>
+      <key>PayloadDisplayName</key>
+      <string>DTAC Mail</string>
+      <key>PayloadIdentifier</key>
+      <string>io.dtac.mail.account</string>
+      <key>PayloadType</key>
+      <string>com.apple.mail.managed</string>
+      <key>PayloadUUID</key>
+      <string>00000000-0000-0000-0000-000000000001</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+    </dict>
+  </array>
+  <key>PayloadDisplayName</key>
+  <string>DTAC Mail</string>
+  <key>PayloadIdentifier</key>
+  <string>io.dtac.mail</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>00000000-0000-0000-0000-000000000002</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>

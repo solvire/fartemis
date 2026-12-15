@@ -1,6 +1,7 @@
 from allauth.account.decorators import secure_admin_login
 from django.conf import settings
 from django.contrib import admin
+from django.contrib import messages
 from django.contrib.auth import admin as auth_admin
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
@@ -8,7 +9,9 @@ from django.utils.html import format_html
 
 from .forms import UserAdminChangeForm
 from .forms import UserAdminCreationForm
+from .models import MemberMailbox
 from .models import User
+from fartemis.users import stalwart
 # --- Import the through model and potentially related ones ---
 # Adjust path if your models are elsewhere
 from fartemis.companies.models import UserCompanyAssociation, CompanyProfile, CompanyRole
@@ -56,8 +59,17 @@ class UserAdmin(auth_admin.UserAdmin):
         # (_("Other Info"), {"fields": ("alternate_names",)}),
     )
     # Add method to list display
-    list_display = ["email", "first_name", "last_name", "display_companies", "is_superuser"]
-    search_fields = ["email", "first_name", "last_name", "linkedin_handle"] # Added more search fields
+    list_display = [
+        "email",
+        "first_name",
+        "last_name",
+        "is_active",
+        "display_companies",
+        "is_superuser",
+    ]
+    list_filter = ["is_active", "is_staff", "is_superuser"]
+    actions = ["approve_users"]
+    search_fields = ["email", "first_name", "last_name", "linkedin_handle"]
     ordering = ["id"] # Consider ordering by email or name?
     add_fieldsets = (
         (None, {"classes": ("wide",), "fields": ("email", "password1", "password2")}),
@@ -65,6 +77,10 @@ class UserAdmin(auth_admin.UserAdmin):
 
     # --- Add the Inline to the UserAdmin ---
     inlines = [UserCompanyAssociationInline]
+
+    @admin.action(description="Approve selected users (activate)")
+    def approve_users(self, request, queryset):
+        queryset.update(is_active=True)
 
     # --- Method for list_display ---
     @admin.display(description='Associated Companies')
@@ -102,3 +118,45 @@ class UserAdmin(auth_admin.UserAdmin):
 # class CompanyRoleAdmin(admin.ModelAdmin):
 #     list_display = ('name',)
 #     search_fields = ('name',) # Essential for autocomplete
+
+
+@admin.register(MemberMailbox)
+class MemberMailboxAdmin(admin.ModelAdmin):
+    list_display = [
+        "address",
+        "local_part",
+        "user",
+        "status",
+        "stalwart_id",
+        "provisioned_at",
+    ]
+    list_filter = ["status"]
+    search_fields = ["address", "local_part", "user__email", "user__username"]
+    readonly_fields = [
+        "address",
+        "local_part",
+        "stalwart_id",
+        "provisioned_at",
+        "created",
+        "updated",
+    ]
+    actions = ["deprovision"]
+
+    @admin.action(
+        description="Deprovision selected mailboxes (delete on the mail server)",
+    )
+    def deprovision(self, request, queryset):
+        for mailbox in queryset:
+            if mailbox.stalwart_id:
+                try:
+                    stalwart.delete_mailbox(mailbox.stalwart_id)
+                except stalwart.StalwartError:
+                    self.message_user(
+                        request,
+                        f"Could not delete {mailbox.address} on the server.",
+                        level=messages.ERROR,
+                    )
+                    continue
+            mailbox.status = "disabled"
+            mailbox.save(update_fields=["status", "updated"])
+        self.message_user(request, "Deprovisioned selected mailboxes.")

@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DTAC - Boutique Data & Software Consultancy</title>
+    <title>{% block title %}DTAC - Boutique Data & Software Consultancy{% endblock %}</title>
     <meta name="description" content="Specialized data management and software development with white-glove service across healthcare, fintech, blockchain, and emerging technologies.">
 
     <!-- For HTMX -->
@@ -50,12 +50,24 @@
                   <li class="nav-item">
                       <a class="nav-link fs-5 px-3" href="/#projects">Projects</a>
                   </li>
-                  <!-- <li class="nav-item">
+                  <li class="nav-item">
                       <a class="nav-link fs-5 px-3" href="{% url 'users:contact' %}">Contact</a>
-                  </li> -->
+                  </li>
               </ul>
-              
-              <a href="{% url 'users:contact' %}" class="btn btn-primary">Let's Talk</a>
+
+              <div class="d-flex align-items-center gap-3">
+                  {% if user.is_authenticated %}
+                  <div class="nav-item dropdown">
+                      <a class="nav-link fs-5" href="#" id="accountMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Account</a>
+                      <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountMenu">
+                          <li><a class="dropdown-item" href="{% url 'users:profile' %}">Profile</a></li>
+                          <li><a class="dropdown-item" href="{% url 'account_logout' %}">Log out</a></li>
+                      </ul>
+                  </div>
+                  {% else %}
+                  <a class="nav-link fs-5" href="{% url 'account_login' %}">Members</a>
+                  {% endif %}
+              </div>
           </div>
       </div>
   </nav>
@@ -73,7 +85,9 @@
     {% endif %}
 
     <!-- Main Content -->
+    {% block main %}
     {% block content %}{% endblock %}
+    {% endblock %}
 
     <!-- Footer - Note: bg-dark instead of bg-light -->
     <footer class="py-4 border-top border-secondary bg-dark">
@@ -108,5 +122,6 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

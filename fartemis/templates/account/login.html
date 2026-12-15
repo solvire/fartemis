@@ -1,0 +1,33 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block head_title %}{% trans "Sign in" %}{% endblock head_title %}
+
+{% block content %}
+  <div class="card bg-dark border-secondary shadow">
+    <div class="card-body p-4 p-md-5">
+      <h1 class="h3 mb-2 text-white">{% trans "Sign in" %}</h1>
+      <p class="text-secondary mb-4">{% trans "Members area. Access is limited to approved accounts." %}</p>
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+          {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+        </div>
+      {% endif %}
+      <form method="post" action="{% url 'account_login' %}" novalidate>
+        {% csrf_token %}
+        {{ form|crispy }}
+        {{ redirect_field }}
+        <button type="submit" class="btn btn-primary w-100 mt-2">{% trans "Sign in" %}</button>
+      </form>
+      <hr class="border-secondary my-4">
+      <p class="text-secondary small mb-3">
+        {% trans "No account yet?" %}
+        <a class="link-info text-decoration-none" href="{{ signup_url }}">{% trans "Request access" %}</a>
+      </p>
+      {% if SOCIALACCOUNT_ENABLED %}
+        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock content %}

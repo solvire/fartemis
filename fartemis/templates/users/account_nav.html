@@ -1,0 +1,7 @@
+{% load i18n %}
+<nav class="nav flex-column account-nav">
+  <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'users:profile' %}">{% trans "Profile" %}</a>
+  <a class="nav-link {% if request.resolver_match.url_name == 'account_emails' %}active{% endif %}" href="{% url 'users:account_emails' %}">{% trans "Email addresses" %}</a>
+  <a class="nav-link {% if request.resolver_match.url_name == 'account_mailbox' %}active{% endif %}" href="{% url 'users:account_mailbox' %}">{% trans "dtac.io mailbox" %}</a>
+  <a class="nav-link {% if request.resolver_match.url_name == 'account_security' %}active{% endif %}" href="{% url 'users:account_security' %}">{% trans "Security" %}</a>
+</nav>

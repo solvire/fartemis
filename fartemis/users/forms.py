@@ -1,14 +1,63 @@
+import re
 import time
 
 from allauth.account.forms import SignupForm
 from allauth.socialaccount.forms import SignupForm as SocialSignupForm
+from django import forms
 from django.contrib.auth import forms as admin_forms
 from django.core import signing
 from django.forms import EmailField
-from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from .models import User
+
+USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$")
+RESERVED_USERNAMES = frozenset(
+    {
+        "admin",
+        "administrator",
+        "abuse",
+        "api",
+        "app",
+        "billing",
+        "contact",
+        "dtac",
+        "fartemis",
+        "ftp",
+        "hostmaster",
+        "imap",
+        "info",
+        "mail",
+        "mailer-daemon",
+        "no-reply",
+        "noreply",
+        "pop",
+        "postmaster",
+        "root",
+        "sales",
+        "security",
+        "smtp",
+        "support",
+        "system",
+        "webmaster",
+        "www",
+    },
+)
+
+
+def validate_username(value):
+    """Return an error message for an invalid username, or None if it is fine."""
+    value = (value or "").strip().lower()
+    if not value:
+        return _("Enter a username.")
+    if not USERNAME_RE.match(value):
+        return _(
+            "Use 3 to 32 characters: lowercase letters, digits, dot, dash or "
+            "underscore, starting and ending with a letter or digit.",
+        )
+    if value in RESERVED_USERNAMES:
+        return _("That username is reserved.")
+    return None
 
 
 class UserAdminChangeForm(admin_forms.UserChangeForm):
@@ -35,9 +84,22 @@ class UserAdminCreationForm(admin_forms.UserCreationForm):
 class UserSignupForm(SignupForm):
     """
     Form that will be rendered on a user sign up section/screen.
-    Default fields will be added automatically.
+    Collects the member's name in addition to the allauth defaults.
     Check UserSocialSignupForm for accounts created from social.
     """
+
+    first_name = forms.CharField(
+        max_length=145,
+        label=_("First name"),
+        widget=forms.TextInput(attrs={"autocomplete": "given-name"}),
+    )
+    last_name = forms.CharField(
+        max_length=145,
+        label=_("Last name"),
+        widget=forms.TextInput(attrs={"autocomplete": "family-name"}),
+    )
+
+    field_order = ["first_name", "last_name", "email", "password1", "password2"]
 
 
 class UserSocialSignupForm(SocialSignupForm):
@@ -46,6 +108,38 @@ class UserSocialSignupForm(SocialSignupForm):
     Default fields will be added automatically.
     See UserSignupForm otherwise.
     """
+
+
+class UserProfileForm(forms.ModelForm):
+    """
+    Editable profile fields for the signed-in member's account page.
+    """
+
+    class Meta:
+        model = User
+        fields = [
+            "username",
+            "first_name",
+            "last_name",
+            "twitter_handle",
+            "linkedin_handle",
+            "github_handle",
+            "bluesky_handle",
+            "substack_url",
+        ]
+
+    def clean_username(self):
+        value = (self.cleaned_data.get("username") or "").strip().lower()
+        if not value:
+            return None
+        error = validate_username(value)
+        if error:
+            raise forms.ValidationError(error)
+        return value
+
+
+class AddEmailForm(forms.Form):
+    email = forms.EmailField(label=_("Email address"))
 
 # landing page contact form 
 PROJECT_TYPE_CHOICES = [

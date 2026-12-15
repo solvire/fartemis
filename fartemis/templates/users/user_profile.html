@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% trans "Account" %} | DTAC{% endblock title %}
+
+{% block main %}
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+          <h1 class="h3 text-white mb-0">{% trans "Account" %}</h1>
+          <span class="text-secondary small">{{ user.email }}</span>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-lg-7">
+            <div class="card bg-dark border-secondary shadow h-100">
+              <div class="card-body p-4 p-md-5">
+                <h2 class="h5 text-white mb-4">{% trans "Profile" %}</h2>
+                <form method="post" novalidate>
+                  {% csrf_token %}
+                  {{ form|crispy }}
+                  <button type="submit" class="btn btn-primary mt-2">{% trans "Save changes" %}</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-5">
+            <div class="card bg-dark border-secondary mb-4">
+              <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary mb-3">{% trans "dtac.io mailbox" %}</h2>
+                {% if mailbox %}
+                  <p class="text-white mb-1 text-break">{{ mailbox.address }}</p>
+                  <p class="text-secondary small mb-3">
+                    {% trans "IMAP" %} {{ mail_client.imap_host }}:{{ mail_client.imap_port }} (SSL)<br>
+                    {% trans "SMTP" %} {{ mail_client.smtp_host }}:{{ mail_client.smtp_port }} (SSL)
+                  </p>
+                  <label class="form-label text-secondary small" for="mailboxPassword">{% trans "Password" %}</label>
+                  <div class="input-group mb-3">
+                    <input type="text" class="form-control" value="{{ mailbox_password }}" id="mailboxPassword" readonly>
+                    <button class="btn btn-outline-secondary" type="button" id="copyMailboxPassword">{% trans "Copy" %}</button>
+                  </div>
+                  <p class="text-secondary small mb-2">{% trans "Scan to set up your phone:" %}</p>
+                  <img src="{% url 'users:mailbox_qr' %}" alt="{% trans 'Mailbox setup QR code' %}" class="img-fluid bg-white p-2 rounded w-100">
+                {% elif user.username %}
+                  <p class="text-secondary small">
+                    {% trans "Claim your address:" %}
+                    <span class="text-white">{{ user.username }}@{{ mail_client.domain }}</span>
+                  </p>
+                  <form method="post" action="{% url 'users:mailbox_claim' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary w-100">{% trans "Claim mailbox" %}</button>
+                  </form>
+                {% else %}
+                  <p class="text-secondary small mb-0">{% trans "Set a username on the left, then claim your dtac.io mailbox." %}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="card bg-dark border-secondary mb-4">
+              <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary mb-3">{% trans "Email addresses" %}</h2>
+                <ul class="list-unstyled mb-3">
+                  {% for email in email_addresses %}
+                    <li class="py-2 border-bottom border-secondary">
+                      <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="text-white text-break">{{ email.email }}</span>
+                        {% if email.primary %}
+                          <span class="badge bg-primary">{% trans "Primary" %}</span>
+                        {% elif email.verified %}
+                          <span class="badge bg-success">{% trans "Verified" %}</span>
+                        {% else %}
+                          <span class="badge bg-warning text-dark">{% trans "Unverified" %}</span>
+                        {% endif %}
+                      </div>
+                      <div class="d-flex flex-wrap gap-2 mt-2">
+                        {% if not email.verified %}
+                          <form method="post" action="{% url 'users:email_resend' email.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-light" type="submit">{% trans "Resend" %}</button>
+                          </form>
+                        {% endif %}
+                        {% if email.verified and not email.primary %}
+                          <form method="post" action="{% url 'users:email_primary' email.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-light" type="submit">{% trans "Make primary" %}</button>
+                          </form>
+                        {% endif %}
+                        {% if not email.primary %}
+                          <form method="post" action="{% url 'users:email_remove' email.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger" type="submit">{% trans "Remove" %}</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </li>
+                  {% empty %}
+                    <li class="py-2 text-white text-break">
+                      {{ user.email }} <span class="badge bg-primary">{% trans "Primary" %}</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+                <form method="post" action="{% url 'users:email_add' %}" class="d-flex gap-2">
+                  {% csrf_token %}
+                  <input type="email" name="email" class="form-control" placeholder="{% trans 'Add email address' %}" required>
+                  <button class="btn btn-primary" type="submit">{% trans "Add" %}</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="card bg-dark border-secondary mb-4">
+              <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary mb-3">{% trans "Companies" %}</h2>
+                {% for assoc in company_associations %}
+                  <div class="mb-3">
+                    <div class="text-white">{{ assoc.company.name }}</div>
+                    {% if assoc.job_title or assoc.role %}
+                      <div class="text-secondary small">
+                        {{ assoc.job_title|default:"" }}{% if assoc.job_title and assoc.role %} &middot; {% endif %}{{ assoc.role.name|default:"" }}
+                      </div>
+                    {% endif %}
+                    {% if assoc.department %}
+                      <div class="text-secondary small">{{ assoc.department }}</div>
+                    {% endif %}
+                  </div>
+                {% empty %}
+                  <p class="text-secondary small mb-0">{% trans "No company associations yet." %}</p>
+                {% endfor %}
+              </div>
+            </div>
+
+            {% if phone_numbers %}
+              <div class="card bg-dark border-secondary mb-4">
+                <div class="card-body p-4">
+                  <h2 class="h6 text-uppercase text-secondary mb-3">{% trans "Phone numbers" %}</h2>
+                  <ul class="list-unstyled mb-0">
+                    {% for phone in phone_numbers %}
+                      <li class="py-1 text-white">
+                        {{ phone.phone_number }}
+                        {% if phone.is_primary %}<span class="badge bg-secondary">{% trans "Primary" %}</span>{% endif %}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </div>
+            {% endif %}
+
+            <a class="btn btn-outline-secondary w-100" href="{% url 'account_logout' %}">{% trans "Log out" %}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock main %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      var button = document.getElementById("copyMailboxPassword");
+      if (!button) return;
+      button.addEventListener("click", function () {
+        var field = document.getElementById("mailboxPassword");
+        if (!field) return;
+        navigator.clipboard.writeText(field.value);
+        button.textContent = "{% trans 'Copied' %}";
+      });
+    })();
+  </script>
+{% endblock extra_js %}
