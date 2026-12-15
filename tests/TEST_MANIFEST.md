@@ -26,7 +26,7 @@ do not duplicate. `tests/framework/` is reserved for cross-app fixtures.
 
 ## Suite totals
 
-529 collected: 518 passed, 4 skipped, 7 xfailed. The skips are the social
+562 collected: 551 passed, 4 skipped, 7 xfailed. The skips are the social
 client/controller/command modules (missing `atproto` SDK, see Known issues);
 the xfails are strict markers pinning real bugs (see Known issues).
 
@@ -35,9 +35,18 @@ the xfails are strict markers pinning real bugs (see Known issues).
 | File | Tests | Description |
 |---|---|---|
 | test_factories.py | 20 | Every shared factory creates a real row. |
+| test_sentry_settings.py | 3 | Production initializes Sentry (fake DSN, real boot); local/test stay silent. |
 | browser/test_smoke.py | 2 | Home hero and contact page render through the live server. |
 | browser/test_landing.py | 4 | Landing nav, contact page, and the HTMX contact-form submit flow. |
 | browser/test_auth.py | 3 | Login/signup render and a verified member can sign in. |
+
+## fartemis/monitoring/tests
+
+| File | Tests | Description |
+|---|---|---|
+| test_messaging.py | 7 | Slack transport: payload, URL override, timeout/config/HTTP/transport failures. |
+| test_services.py | 14 | Channel orchestration: never raises, level mapping, honest sentry reporting. |
+| test_management.py | 9 | `send_test_alert` command: channels parsing, validation, raise-exception path, local-mode loud warning. |
 
 ## fartemis/users/tests
 

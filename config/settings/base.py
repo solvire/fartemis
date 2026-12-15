@@ -1,8 +1,7 @@
 # ruff: noqa: ERA001, E501
 """Base settings to build other settings files upon."""
-import logging
-import ssl
 import os
+import ssl
 from pathlib import Path
 
 import environ
@@ -28,23 +27,9 @@ DJANGO_SETTINGS_MODULE = env("DJANGO_SETTINGS_MODULE")
 print(f"Settings module: {DJANGO_SETTINGS_MODULE} ")
 DJANGO_LOG_LEVEL = env("DJANGO_LOG_LEVEL", default="INFO")
 
-# sentry setup
-# only need in not local or test
-if DJANGO_SETTINGS_MODULE not in ("config.settings.local", "config.settings.test"):
-    # Sentry settings
-    SENTRY_DSN = env("SENTRY_DSN")
-    # SENTRY_CLIENT = "raven.contrib.django.raven_compat.DjangoClient"
-    SENTRY_CELERY_LOGLEVEL = env.int("SENTRY_LOG_LEVEL", logging.INFO)
-    # RAVEN_CONFIG = {"CELERY_LOGLEVEL": SENTRY_CELERY_LOGLEVEL, "DSN": SENTRY_DSN}
-
-    SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=True)
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
-        "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", default=True
-    )
-    SECURE_CONTENT_TYPE_NOSNIFF = env.bool(
-        "DJANGO_SECURE_CONTENT_TYPE_NOSNIFF", default=True
-    )
-
+# Slack webhook for operational alerts (fartemis.monitoring). Empty means
+# alerting is disabled - send_alert degrades gracefully.
+SLACK_WEBHOOK_URL = env("SLACK_WEBHOOK_URL", default="")
 
 # GENERAL
 # ------------------------------------------------------------------------------
@@ -129,6 +114,7 @@ LOCAL_APPS = [
     "fartemis.inherits",
     "fartemis.llms",
     "fartemis.jobboards",
+    "fartemis.monitoring",
     # Your stuff: custom apps go here
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps

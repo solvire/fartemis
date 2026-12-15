@@ -194,6 +194,7 @@ sentry_sdk.init(
     integrations=integrations,
     environment=env("SENTRY_ENVIRONMENT", default="production"),
     traces_sample_rate=env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.0),
+    send_default_pii=False,
 )
 
 
@@ -245,6 +246,12 @@ LOGGING = {
         "django": {
             "handlers": ["console", "syslog"], # Send to console (dev) and syslog (prod)
             "level": "INFO", # Django's core logs usually at INFO
+            "propagate": False,
+        },
+        # Errors logged by the SDK itself
+        "sentry_sdk": {
+            "level": "ERROR",
+            "handlers": ["console"],
             "propagate": False,
         },
         "django.server": { # Handler for runserver_plus
