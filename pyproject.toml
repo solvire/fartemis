@@ -6,6 +6,9 @@ python_files = [
     "tests.py",
     "test_*.py",
 ]
+markers = [
+    "browser: headless browser UI tests (tests/browser/, needs chromium)",
+]
 
 # ==== Coverage ====
 [tool.coverage.run]

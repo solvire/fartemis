@@ -97,6 +97,40 @@ They use real credentials, hit an external service, and are rate-sensitive.
   with `&` (use the background_process tool).
 - Do not use the shell for file operations (use Read/Edit/Write/Glob/Grep).
 
+## Testing discipline (applies to ALL agents)
+
+Everything written must have test coverage. This is a hard gate, not a
+nice-to-have: no new module, function, management command, crawler, parser,
+pipeline step, template, or JS behavior lands without a test that exercises
+it. "It works on my machine" is not coverage. If you cannot test a change,
+say so and stop - do not ship it untested.
+
+- Functional tests against a real PostgreSQL, not just unit tests. The test
+  surface is the operations layer: management commands, the feed -> Job
+  pipeline, crawler parsing, profile lookups. Create real rows, call the
+  code, assert on state. The database is the throwaway one Django builds
+  from `config.settings.test` (the `--ds` in `pyproject.toml`); never the
+  dev or live database.
+- Mocks are only for external HTTP transports (Zyte, LinkedIn, Bluesky, LLM
+  providers). Never mock the logic under test. Prefer `MOCK_DATA=true` and
+  the `_zyte`/mock paths.
+- Browser/UI tests are first-class. Drive the real UX headless (Playwright
+  Chromium) the way an operator does, and assert on what the operator sees
+  (real classes/roles), not internal state - a broken UI fails a test, not
+  an operator's patience. The standard lives in `docs/browser-testing.md`:
+  `live_server` + `transactional_db`, one fresh page per test, our own
+  console/page errors fail the test. Browser tests SKIP when Chromium is
+  absent so the plain suite stays green. Run them with `make test-browser`.
+- Red-green-refactor: write the test first (skip it), implement, unskip, run
+  the full suite. New test domains go in `tests/<domain>/`; shared fixtures
+  live in `tests/framework/`.
+- Update `tests/TEST_MANIFEST.md` whenever tests change.
+- Run: `make test` (pytest, parallel via pytest-xdist; `PYTEST_WORKERS=0`
+  forces a serial run) or `env/bin/python -m pytest -v --tb=short`.
+  Single domain: `env/bin/python -m pytest fartemis/jobboards/tests -v`.
+- A change is not done until the suite is green. Report the exact command
+  you ran and its result.
+
 ## Agent tooling (this repo)
 
 This repo carries the same Kilo tooling as the `sandbox` project:

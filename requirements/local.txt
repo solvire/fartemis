@@ -11,7 +11,9 @@ mypy==1.15.0  # https://github.com/python/mypy
 django-stubs[compatible-mypy]==6.0.9  # https://github.com/typeddjango/django-stubs
 pytest==8.3.5  # https://github.com/pytest-dev/pytest
 pytest-sugar==1.0.0  # https://github.com/Frozenball/pytest-sugar
+pytest-xdist==3.8.0  # https://github.com/pytest-dev/pytest-xdist
 djangorestframework-stubs==3.17.0  # https://github.com/typeddjango/djangorestframework-stubs
+playwright==1.65.3  # https://github.com/microsoft/playwright-python
 
 # Documentation
 # ------------------------------------------------------------------------------

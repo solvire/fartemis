@@ -14,10 +14,12 @@ MANAGE   ?= $(PY) manage.py
 HOST     ?= 127.0.0.1
 PORT     ?= 8000
 COMPOSE_FILE ?= docker-compose.local.yml
+# pytest-xdist workers for `make test`; `PYTEST_WORKERS=0` forces a serial run.
+PYTEST_WORKERS ?= auto
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup venv install env-check check db-status db-upgrade ui run test lint format secrets release compose-up compose-down
+.PHONY: help setup venv install env-check check db-status db-upgrade ui run test test-browser lint format secrets release compose-up compose-down
 
 help:
 	@printf '%s\n' \
@@ -27,7 +29,8 @@ help:
 		'make db-status     Show migration status' \
 		'make db-upgrade    Apply migrations' \
 		'make ui            Start the dev server at $(HOST):$(PORT)' \
-		'make test          Run the test suite' \
+		'make test          Run the test suite (parallel; PYTEST_WORKERS=0 for serial)' \
+		'make test-browser  Run the headless browser suite (needs chromium)' \
 		'make lint          Lint with ruff' \
 		'make format        Format with ruff' \
 		'make secrets       Scan the tree for secrets' \
@@ -62,7 +65,10 @@ ui: check db-upgrade
 run: ui
 
 test:
-	$(PY) -m pytest
+	$(PY) -m pytest -n $(PYTEST_WORKERS)
+
+test-browser:
+	$(PY) -m pytest tests/browser -v --tb=short
 
 lint:
 	$(VENV)/bin/ruff check .
