@@ -253,11 +253,12 @@ def test_save_references_creates_rows(make_controller):
     ]
     make_controller()._save_references(company, references)
 
-    rows = list(CompanyResearchReferences.objects.filter(company=company).order_by("id"))
+    rows = {r.url: r for r in CompanyResearchReferences.objects.filter(company=company)}
     assert len(rows) == 2
-    assert rows[0].sentiment == "neutral"
-    assert rows[0].content.startswith("Search Query: acme")
-    assert rows[1].title == "A generated reference title"
+    about = rows["https://acme.com/about"]
+    assert about.sentiment == "neutral"
+    assert about.content.startswith("Search Query: acme")
+    assert rows["https://acme.com/news"].title == "A generated reference title"
 
 
 def test_log_research_creates_row(make_controller):

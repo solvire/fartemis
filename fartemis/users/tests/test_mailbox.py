@@ -261,7 +261,7 @@ def _make_mailbox(user):
 
 def test_mailbox_setup_returns_mobileconfig_for_ios(client, user):
     mailbox = _make_mailbox(user)
-    token = signing.dumps({"mb": mailbox.pk}, salt="mailbox-setup")
+    token = signing.dumps({"mb": str(mailbox.pk)}, salt="mailbox-setup")
     response = client.get(
         reverse("users:mailbox_setup"),
         {"token": token},
@@ -275,7 +275,7 @@ def test_mailbox_setup_returns_mobileconfig_for_ios(client, user):
 
 def test_mailbox_setup_returns_html_for_other(client, user):
     mailbox = _make_mailbox(user)
-    token = signing.dumps({"mb": mailbox.pk}, salt="mailbox-setup")
+    token = signing.dumps({"mb": str(mailbox.pk)}, salt="mailbox-setup")
     response = client.get(
         reverse("users:mailbox_setup"),
         {"token": token},

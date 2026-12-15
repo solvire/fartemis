@@ -8,14 +8,14 @@ from django.utils import timezone
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 
-from fartemis.inherits.models import BaseIntModel
+from fartemis.inherits.models import BaseModel
 from fartemis.jobboards.constants import JobSource, JobStatus, JobLevel, EmploymentType
 
 from . import constants
 
 
 
-class CompanyProfile(BaseIntModel):
+class CompanyProfile(BaseModel):
     """
     Represents a company that could be a potential employer or target for applications.
     Stores core information about the company separate from any specific job listings.
@@ -89,7 +89,7 @@ class CompanyProfile(BaseIntModel):
             return f"Up to {self.employee_count_max:,}"
         return "Unknown"
     
-class CompanyResearchReferences(BaseIntModel):
+class CompanyResearchReferences(BaseModel):
     """
     Links to external sources for company research
     """
@@ -110,7 +110,7 @@ class CompanyResearchReferences(BaseIntModel):
     def __str__(self):
         return self.title + " - " + self.sentiment
     
-class CompanyResearchLog(BaseIntModel):
+class CompanyResearchLog(BaseModel):
     """
     Log of research activities and results of AI content generation for a company
     """
@@ -130,7 +130,7 @@ class CompanyResearchLog(BaseIntModel):
         return f"{self.company}"
 
 
-class CompanyRole(BaseIntModel):
+class CompanyRole(BaseModel):
     """
     Defines roles a person can have at a company (e.g., Recruiter, Hiring Manager)
     """
@@ -141,7 +141,7 @@ class CompanyRole(BaseIntModel):
         return self.name
 
 
-class UserCompanyAssociation(BaseIntModel):
+class UserCompanyAssociation(BaseModel):
     """
     Links users to companies with their roles and job titles
     One person can have multiple roles across different companies
@@ -202,7 +202,7 @@ class UserCompanyAssociation(BaseIntModel):
         return f"{self.user} at {self.company} - {self.job_title or 'No title'}"
 
 
-class Industry(BaseIntModel):
+class Industry(BaseModel):
     """
     Industries that companies operate in
     """
@@ -218,7 +218,7 @@ class Industry(BaseIntModel):
         return self.name
 
 
-class CompanyIndustry(BaseIntModel):
+class CompanyIndustry(BaseModel):
     """
     Many-to-many relationship between companies and industries
     """
@@ -251,7 +251,7 @@ class CompanyIndustry(BaseIntModel):
         super().save(*args, **kwargs)
 
 
-class Technology(BaseIntModel):
+class Technology(BaseModel):
     """
     Technologies used by companies 
     """
@@ -266,7 +266,7 @@ class Technology(BaseIntModel):
         return self.name
 
 
-class CompanyTechnology(BaseIntModel):
+class CompanyTechnology(BaseModel):
     """
     Many-to-many relationship between companies and technologies they use
     """

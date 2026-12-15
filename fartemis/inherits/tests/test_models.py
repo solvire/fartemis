@@ -10,13 +10,28 @@ import uuid
 from datetime import timedelta
 
 import pytest
-from django.db import models
+from django.db import connection, models
 from django.utils import timezone
 
 from fartemis.inherits.models import BaseIntModel
 from fartemis.inherits.models import BaseModel
 
 pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def children_schema():
+    # The inherits app is migrated (0001_uuid_pks_sql), so the test database
+    # does not create the ad-hoc child-model tables via syncdb; create them.
+    with connection.schema_editor() as editor:
+        editor.create_model(BaseModelChild)
+        editor.create_model(BaseIntModelChild)
+    try:
+        yield
+    finally:
+        with connection.schema_editor() as editor:
+            editor.delete_model(BaseIntModelChild)
+            editor.delete_model(BaseModelChild)
 
 
 class BaseModelChild(BaseModel):
@@ -66,19 +81,19 @@ def test_base_int_model_is_abstract_with_automatic_timestamps():
 # ---------------------------------------------------------------------------
 
 
-def test_base_model_child_assigns_a_uuid_primary_key():
+def test_base_model_child_assigns_a_uuid_primary_key(children_schema, ):
     obj = BaseModelChild.objects.create(label="one")
     assert isinstance(obj.pk, uuid.UUID)
     assert BaseModelChild.objects.get(pk=obj.pk).label == "one"
 
 
-def test_base_model_child_sets_created_and_updated_on_insert():
+def test_base_model_child_sets_created_and_updated_on_insert(children_schema, ):
     obj = BaseModelChild.objects.create(label="one")
     assert obj.created is not None
     assert obj.updated is not None
 
 
-def test_base_model_child_keeps_created_and_refreshes_updated_on_save():
+def test_base_model_child_keeps_created_and_refreshes_updated_on_save(children_schema, ):
     obj = BaseModelChild.objects.create(label="one")
     original_created = obj.created
     stale = timezone.now() - timedelta(days=1)
@@ -96,14 +111,14 @@ def test_base_model_child_keeps_created_and_refreshes_updated_on_save():
     assert obj.updated > stale
 
 
-def test_base_int_model_child_uses_an_auto_integer_primary_key():
+def test_base_int_model_child_uses_an_auto_integer_primary_key(children_schema, ):
     obj = BaseIntModelChild.objects.create(label="one")
     assert isinstance(obj.pk, int)
     assert obj.created is not None
     assert obj.updated is not None
 
 
-def test_base_int_model_child_refreshes_updated_on_save():
+def test_base_int_model_child_refreshes_updated_on_save(children_schema, ):
     obj = BaseIntModelChild.objects.create(label="one")
     original_created = obj.created
     stale = timezone.now() - timedelta(days=1)

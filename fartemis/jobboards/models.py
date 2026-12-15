@@ -6,13 +6,13 @@ from django.db import models
 from django.utils import timezone
 from django.conf import settings
 
-from fartemis.inherits.models import BaseIntModel
+from fartemis.inherits.models import BaseModel
 from fartemis.jobboards.constants import JobSource, JobStatus, JobLevel, EmploymentType
 
 from fartemis.companies.models import CompanyProfile, Technology
 
 
-class JobSearchQuery(BaseIntModel):
+class JobSearchQuery(BaseModel):
     """Model for tracking job search queries"""
     query = models.CharField(max_length=255)
     location = models.CharField(max_length=255, blank=True)
@@ -49,7 +49,7 @@ class JobSearchQuery(BaseIntModel):
         verbose_name_plural = _('Feed Fetch Logs')
 
 
-class Job(BaseIntModel):
+class Job(BaseModel):
     """Model for job listings"""
     title = models.CharField(max_length=255)
     # Reference to CompanyProfile with correct import path
@@ -99,7 +99,7 @@ class Job(BaseIntModel):
 
 
 
-class JobApplication(BaseIntModel):
+class JobApplication(BaseModel):
     """Model for tracking job applications"""
     job = models.OneToOneField('jobboards.Job', on_delete=models.CASCADE, related_name='application')
     date_applied = models.DateTimeField(default=timezone.now)
@@ -120,7 +120,7 @@ class JobApplication(BaseIntModel):
 
 
 
-class FeedSource(BaseIntModel):
+class FeedSource(BaseModel):
     """Feed source configuration."""
     
     name = models.CharField(max_length=100, unique=True)
@@ -149,7 +149,7 @@ class FeedSource(BaseIntModel):
         return f"{self.name} ({self.get_source_type_display()})"
 
 
-class FeedItem(BaseIntModel):
+class FeedItem(BaseModel):
     """Represents a raw job posting from a feed source before processing."""
     
     # Core identification
@@ -192,7 +192,7 @@ class FeedItem(BaseIntModel):
         return f"{title} ({self.source.name})"
 
 
-class FeedFetchLog(BaseIntModel):
+class FeedFetchLog(BaseModel):
     """Log of feed fetch operations."""
     
     source = models.ForeignKey(

@@ -260,7 +260,7 @@ class MailboxQrView(LoginRequiredMixin, View):
         if mailbox is None:
             raise Http404
 
-        token = signing.dumps({"mb": mailbox.pk}, salt="mailbox-setup")
+        token = signing.dumps({"mb": str(mailbox.pk)}, salt="mailbox-setup")
         setup_url = request.build_absolute_uri(
             reverse("users:mailbox_setup") + f"?token={token}",
         )

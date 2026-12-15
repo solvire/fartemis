@@ -4,7 +4,7 @@ import hashlib
 from django.conf import settings
 from django.db import models
 
-from fartemis.inherits.models import BaseIntModel
+from fartemis.inherits.models import BaseModel
 from fartemis.social.constants import Social
 from fartemis.companies.models import CompanyProfile
 
@@ -13,7 +13,7 @@ from .constants import ContentType, ContentOrigin, ContentStatus, PublicationSta
 
 logger = logging.getLogger(__name__)
 
-class SocialPlatform(BaseIntModel):
+class SocialPlatform(BaseModel):
     """
     Defines different social media platforms
     """
@@ -25,7 +25,7 @@ class SocialPlatform(BaseIntModel):
         return self.name
 
 
-class UserSocialProfile(BaseIntModel):
+class UserSocialProfile(BaseModel):
     """
     Stores multiple social media profiles for each user
     """
@@ -57,7 +57,7 @@ class UserSocialProfile(BaseIntModel):
         super().save(*args, **kwargs)
 
 
-class CompanySocialProfile(BaseIntModel):
+class CompanySocialProfile(BaseModel):
     """
     Stores social media profiles for companies
     """
@@ -89,7 +89,7 @@ class CompanySocialProfile(BaseIntModel):
         super().save(*args, **kwargs)
 
 
-class SocialPost(BaseIntModel):
+class SocialPost(BaseModel):
     """
     Tracks posts made by or about companies on social media
     """
@@ -126,7 +126,7 @@ class SocialPost(BaseIntModel):
     
 
 
-class PublishContent(BaseIntModel):
+class PublishContent(BaseModel):
     """
     Model for content that will be published to social media platforms
     Acts as a staging area before actual posting
@@ -182,7 +182,7 @@ class PublishContent(BaseIntModel):
         super().save(*args, **kwargs)
 
 
-class CommunicationLog(BaseIntModel):
+class CommunicationLog(BaseModel):
     """
     Logs when content is published to external platforms
     Stores the actual content published and tracks engagement metrics
@@ -243,7 +243,7 @@ class CommunicationLog(BaseIntModel):
         return f"{self.platform} post: {self.content_title or self.id}"
     
 
-class DocumentationEntry(BaseIntModel):
+class DocumentationEntry(BaseModel):
     """
     Stores documentation generated from code changes
     Can be used to update README or other documentation files

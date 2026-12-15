@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 from fartemis.companies.models import CompanyProfile
 from fartemis.companies.models import UserCompanyAssociation
-from fartemis.inherits.models import BaseIntModel
+from fartemis.inherits.models import BaseModel
 
 from .managers import UserManager
 
@@ -106,7 +106,7 @@ class User(AbstractUser):
 
 
 
-class MemberMailbox(BaseIntModel):
+class MemberMailbox(BaseModel):
     """A provisioned @dtac.io mailbox owned by a member."""
 
     STATUS_CHOICES = [
@@ -135,7 +135,7 @@ class MemberMailbox(BaseIntModel):
 
 
 
-class UserSourceLink(BaseIntModel):
+class UserSourceLink(BaseModel):
     """Stores source links for a user"""
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -166,7 +166,7 @@ class UserSourceLink(BaseIntModel):
 
 
 # store additional emails
-class UserAdditionalEmail(BaseIntModel):
+class UserAdditionalEmail(BaseModel):
     """
     Stores additional emails for a user
     """
@@ -186,7 +186,7 @@ class UserAdditionalEmail(BaseIntModel):
 
 
 # store phone numbers
-class UserPhoneNumber(BaseIntModel):
+class UserPhoneNumber(BaseModel):
     """
     Stores phone numbers for a user
     """
@@ -205,7 +205,7 @@ class UserPhoneNumber(BaseIntModel):
         return f"{self.user} - {self.phone_number}"
 
 
-class ContactMethodType(BaseIntModel):
+class ContactMethodType(BaseModel):
     """
     Defines types of contact methods (e.g., Work Email, Personal Email, Mobile Phone)
     """
@@ -223,7 +223,7 @@ class ContactMethodType(BaseIntModel):
     def __str__(self):
         return self.name
 
-class UserContactMethod(BaseIntModel):
+class UserContactMethod(BaseModel):
     """
     Stores multiple contact methods per user
     """
@@ -259,7 +259,7 @@ class UserContactMethod(BaseIntModel):
 
 
 
-class Article(models.Model):
+class Article(BaseModel):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
     content = models.TextField()
